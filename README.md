@@ -37,4 +37,4 @@ Los récords se guardan localmente en el navegador mediante `localStorage`.
 
 ## Publicar con GitHub Pages
 
-Sube los archivos del proyecto a un repositorio de GitHub y activa **Settings → Pages** para la rama y carpeta donde estén. El juego se puede abrir desde `Untitled-1.html` en la URL publicada.
+Sube los archivos del proyecto a un repositorio de GitHub y activa **Settings → Pages** para la rama y carpeta donde estén. El juego se puede abrir desde `PONG.html` en la URL publicada.
