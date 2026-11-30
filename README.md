@@ -4,7 +4,7 @@ Juego de Pong ligero para navegador, construido con HTML, CSS y JavaScript vanil
 
 ## Ejecutar
 
-Abre `Untitled-1.html` directamente en un navegador moderno. También puedes alojarlo como sitio estático.
+Abre `PONG.html` directamente en un navegador moderno. También puedes alojarlo como sitio estático.
 
 ## Controles
 
