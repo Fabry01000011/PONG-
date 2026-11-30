@@ -1,4 +1,4 @@
-# Pong
+# Pong 👍
 
 Juego de Pong ligero para navegador, construido con HTML, CSS y JavaScript vanilla. No necesita dependencias ni proceso de build.
 
