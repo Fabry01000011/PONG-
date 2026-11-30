@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pong</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #101216; color: #f3f4f6; font: 15px system-ui, sans-serif; }
+    main { width: min(96vw, 1200px); text-align: center; }
+    h1 { margin: 0 0 14px; font-size: 1.1rem; letter-spacing: .2em; }
+    canvas { display: block; width: 100%; aspect-ratio: 2 / 1; border: 1px solid #343943; border-radius: 8px; background: #171a20; touch-action: none; }
+    p { color: #9da3ae; font-size: .85rem; }
+    body.fullscreen main { width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; }
+    body.fullscreen h1 { margin: 8px 0; }
+    body.fullscreen canvas { width: 100vw; height: auto; min-height: 0; flex: 1; aspect-ratio: auto; border: 0; border-radius: 0; }
+    @media (orientation: portrait) {
+      body { display: block; min-height: 100dvh; overflow: hidden; }
+      main, body.fullscreen main {
+        position: fixed; top: 50%; left: 50%; width: 100dvh; height: 100vw;
+        max-width: none; transform: translate(-50%, -50%) rotate(90deg);
+        display: flex; flex-direction: column; justify-content: center; align-items: stretch;
+      }
+      main h1 { display: none; }
+      canvas, body.fullscreen canvas {
+        width: 100%; height: 100%; min-height: 0; flex: 1; aspect-ratio: auto;
+        border: 0; border-radius: 0;
+      }
+      #controlsToggle { right: 12px; bottom: 12px; }
+      #controlsPanel { right: 12px; bottom: 62px; max-height: min(75dvh, 620px); overflow-y: auto; }
+    }
+    #controlsToggle, #controlsPanel button { border: 1px solid #343943; border-radius: 6px; background: #171a20; color: #f3f4f6; padding: 8px 12px; cursor: pointer; }
+    #controlsToggle { position: fixed; right: 18px; bottom: 18px; z-index: 5; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px #0006; }
+    .toggleIcon { color: #67e8b3; font-size: 1rem; }
+    #controlsPanel { position: fixed; right: 18px; bottom: 68px; z-index: 5; width: min(420px, calc(100vw - 36px)); max-height: min(86dvh, 760px); overflow-y: auto; padding: 16px; border: 1px solid #343943; border-radius: 8px; background: #171a20; text-align: left; box-shadow: 0 16px 48px #000a; }
+    #controlsPanel[hidden] { display: none; }
+    .panelHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .panelEyebrow { margin: 0 0 3px; color: #67e8b3; font-size: .65rem; font-weight: 700; }
+    #controlsPanel h2 { margin: 0; font-size: 1.15rem; }
+    #controlsPanel #controlsClose { width: 34px; height: 34px; padding: 0; border-radius: 5px; color: #9da3ae; font-size: 1.3rem; line-height: 1; }
+    .controlGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .controlCard { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px; border: 1px solid #303640; border-radius: 5px; background: #101216; }
+    .controlIcon { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 4px; background: #1d2927; color: #67e8b3; font-size: 1rem; font-weight: 700; }
+    .controlMeta { min-width: 0; }
+    .controlLabel { display: block; margin-bottom: 4px; color: #aab1bc; font-size: .68rem; }
+    .keyRow { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
+    kbd { display: inline-grid; min-width: 22px; height: 22px; padding: 0 5px; place-items: center; border: 1px solid #3b424d; border-bottom-width: 2px; border-radius: 4px; background: #20242b; color: #f3f4f6; font: 600 .68rem system-ui, sans-serif; }
+    .keyJoin { color: #727b88; font-size: .65rem; }
+    .panelSection { margin-top: 14px; padding-top: 12px; border-top: 1px solid #303640; }
+    .sectionHeading { display: flex; align-items: center; gap: 7px; margin: 0 0 7px; color: #dce1e8; font-size: .76rem; font-weight: 700; }
+    .sectionIcon { color: #67e8b3; font-size: .9rem; }
+    .options { display: flex; gap: 4px; margin: 0; padding: 4px; border: 1px solid #303640; border-radius: 6px; background: #101216; }
+    .options button { flex: 1; min-width: 0; padding: 7px 5px !important; border-color: transparent !important; background: transparent !important; color: #9da3ae !important; font-size: .72rem; white-space: nowrap; }
+    .options button.active { border-color: #46534f !important; background: #26332f !important; color: #a8f3d4 !important; }
+    .settingsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+    .settingBlock { min-width: 0; }
+    .powerGuide { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: center; gap: 5px; margin-top: 7px; }
+    .playerTag { color: #67e8b3; font-size: .67rem; font-weight: 700; }
+    .powerChip { display: flex; justify-content: center; align-items: center; gap: 4px; min-width: 0; padding: 5px 3px; border: 1px solid #303640; border-radius: 4px; background: #101216; color: #c8ced7; font-size: .62rem; }
+    .powerChip b { color: #f3f4f6; font-size: .65rem; }
+    .panelNote { margin: 8px 0 0; color: #7f8996; font-size: .67rem; line-height: 1.4; }
+    .statusCard { display: grid; gap: 5px; margin-top: 12px; padding: 9px 10px; border-left: 2px solid #67e8b3; border-radius: 3px; background: #101816; }
+    #powerStatus, #recordStatus { margin: 0 !important; color: #a8f3d4 !important; font-size: .7rem !important; }
+    #recordStatus { color: #9da3ae !important; }
+    #fullscreen { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; }
+    .fullscreenIcon { color: #67e8b3; font-size: 1rem; }
+    @media (max-width: 420px) {
+      #controlsPanel { right: 12px; bottom: 62px; width: calc(100vw - 24px); padding: 13px; }
+      .controlCard { padding: 7px; gap: 6px; }
+      .controlIcon { flex-basis: 26px; width: 26px; height: 26px; }
+      .options button { font-size: .66rem; }
+    }
+    #controlsToggle {
+      left: 50%; right: auto; bottom: max(14px, env(safe-area-inset-bottom));
+      width: 48px; height: 48px; padding: 0; justify-content: center;
+      border-radius: 50%; transform: translateX(-50%);
+      transition: background-color .2s ease, border-color .2s ease;
+    }
+    #controlsToggle:hover { border-color: #67e8b3; background: #202a28; }
+    #controlsToggle .toggleIcon { display: block; font-size: 1.3rem; transition: transform .24s ease; }
+    #controlsToggle[aria-expanded="true"] .toggleIcon { transform: rotate(45deg); }
+    #controlsPanel {
+      left: 50%; right: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 60px);
+      transform: translateX(-50%); transform-origin: bottom center;
+    }
+    #controlsPanel:not([hidden]):not(.is-closing) { animation: controls-open .2s ease-out both; }
+    #controlsPanel.is-closing { animation: controls-close .16s ease-in both; pointer-events: none; }
+    @keyframes controls-open {
+      from { opacity: 0; transform: translate(-50%, 10px) scale(.97); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    @keyframes controls-close {
+      from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      to { opacity: 0; transform: translate(-50%, 8px) scale(.97); }
+    }
+    @media (orientation: portrait) {
+      #controlsToggle {
+        left: auto; right: max(10px, env(safe-area-inset-right)); top: 50%; bottom: auto;
+        transform: translateY(-50%);
+      }
+      #controlsPanel {
+        left: auto; right: calc(max(10px, env(safe-area-inset-right)) + 58px); top: 50%; bottom: auto;
+        width: min(360px, calc(100vw - 82px)); max-height: min(86dvh, 760px);
+        transform: translateY(-50%); transform-origin: right center;
+      }
+      #controlsPanel:not([hidden]):not(.is-closing) { animation-name: controls-open-portrait; }
+      #controlsPanel.is-closing { animation-name: controls-close-portrait; }
+    }
+    @keyframes controls-open-portrait {
+      from { opacity: 0; transform: translate(8px, -50%) scale(.97); }
+      to { opacity: 1; transform: translate(0, -50%) scale(1); }
+    }
+    @keyframes controls-close-portrait {
+      from { opacity: 1; transform: translate(0, -50%) scale(1); }
+      to { opacity: 0; transform: translate(8px, -50%) scale(.97); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #controlsToggle, #controlsToggle .toggleIcon { transition-duration: .01ms; }
+      #controlsPanel:not([hidden]):not(.is-closing), #controlsPanel.is-closing { animation-duration: .01ms; }
+    }
+    .creditFooter {
+      position: fixed; right: 12px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 4;
+      display: flex; align-items: center; gap: 9px; max-width: calc(100vw - 24px);
+      padding: 5px 9px; border: 1px solid #343943aa; border-radius: 4px;
+      background: #101216d9; color: #7f8996; font-size: .65rem;
+      white-space: nowrap; backdrop-filter: blur(8px);
+    }
+    .creditFooter a, .panelCredits a { display: inline-flex; align-items: center; justify-content: center; color: #aab1bc; text-decoration: none; }
+    .creditFooter a:hover, .creditFooter a:focus-visible, .panelCredits a:hover, .panelCredits a:focus-visible { color: #67e8b3; }
+    .creditFooter svg, .panelCredits svg { display: block; width: 15px; height: 15px; fill: currentColor; }
+    .linkedinMark { display: grid; width: 14px; height: 14px; place-items: center; border: 1px solid currentColor; border-radius: 2px; font: 700 9px/1 system-ui, sans-serif; }
+    .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .panelCredits { display: none; }
+    @media (max-width: 767px), (hover: none) and (pointer: coarse) {
+      .creditFooter { display: none; }
+      .panelCredits {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        width: 100%; margin-top: 12px; padding-top: 10px;
+        border-top: 1px solid #303640; color: #7f8996; font-size: .68rem;
+      }
+    }
+    @media (max-width: 360px) {
+      .creditFooter, .panelCredits { gap: 7px; font-size: .6rem; }
+      .creditFooter { padding: 4px 7px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>PONG</h1>
+    <canvas id="game" aria-label="Pong game"></canvas>
+  </main>
+  <section id="controlsPanel" aria-labelledby="controlsTitle" hidden>
+    <header class="panelHeader">
+      <div><p class="panelEyebrow">PONG / QUICK SETUP</p><h2 id="controlsTitle">Controls</h2></div>
+      <button id="controlsClose" type="button" aria-label="Close controls" title="Close">×</button>
+    </header>
+    <div class="controlGrid" aria-label="Controls">
+      <div class="controlCard"><span class="controlIcon" aria-hidden="true">↕</span><div class="controlMeta"><span class="controlLabel">PLAYER 1</span><div class="keyRow"><kbd>W</kbd><kbd>S</kbd><span class="keyJoin">or drag</span></div></div></div>
+      <div class="controlCard"><span class="controlIcon" aria-hidden="true">↕</span><div class="controlMeta"><span class="controlLabel">PLAYER 2</span><div class="keyRow"><kbd>↑</kbd><kbd>↓</kbd><span class="keyJoin">or</span><kbd>I</kbd><kbd>K</kbd></div></div></div>
+      <div class="controlCard"><span class="controlIcon" aria-hidden="true">Ⅱ</span><div class="controlMeta"><span class="controlLabel">PAUSE</span><div class="keyRow"><kbd>SPACE</kbd></div></div></div>
+      <div class="controlCard"><span class="controlIcon" aria-hidden="true">↺</span><div class="controlMeta"><span class="controlLabel">RESTART</span><div class="keyRow"><kbd>R</kbd><span class="keyJoin">×2</span><span class="keyJoin">· Esc cancel</span></div></div></div>
+    </div>
+    <section class="panelSection" aria-labelledby="modeHeading">
+      <h3 class="sectionHeading" id="modeHeading"><span class="sectionIcon" aria-hidden="true">▮</span>Game mode</h3>
+      <div class="options" aria-label="Game mode">
+        <button id="modeSingle" type="button" class="active" aria-pressed="true">1 Player</button>
+        <button id="modeTwoPlayers" type="button" aria-pressed="false">2 Players</button>
+        <button id="modeTwoHands" type="button" aria-pressed="false">Two Hands</button>
+      </div>
+    </section>
+    <section class="panelSection" aria-label="Game settings">
+      <div class="settingsGrid">
+        <div class="settingBlock"><h3 class="sectionHeading"><span class="sectionIcon" aria-hidden="true">🏆</span>Match</h3>
+          <div class="options" aria-label="Match format">
+            <button id="bestOf5" type="button" class="active" aria-pressed="true">Best of 5</button>
+            <button id="bestOf7" type="button" aria-pressed="false">Best of 7</button>
+          </div>
+        </div>
+        <div class="settingBlock"><h3 class="sectionHeading"><span class="sectionIcon" aria-hidden="true">◉</span>Difficulty</h3>
+          <div class="options" aria-label="Difficulty">
+            <button id="difficultyEasy" type="button" aria-pressed="false">Easy</button>
+            <button id="difficultyMedium" type="button" class="active" aria-pressed="true">Med</button>
+            <button id="difficultyHard" type="button" aria-pressed="false">Hard</button>
+          </div>
+        </div>
+        <div class="settingBlock"><h3 class="sectionHeading"><span class="sectionIcon" aria-hidden="true">↯</span>Ball speed</h3>
+          <div class="options" aria-label="Ball speed">
+            <button id="speedSlow" type="button" aria-pressed="false">Slow</button>
+            <button id="speedNormal" type="button" class="active" aria-pressed="true">Normal</button>
+            <button id="speedFast" type="button" aria-pressed="false">Fast</button>
+          </div>
+        </div>
+        <div class="settingBlock"><h3 class="sectionHeading"><span class="sectionIcon" aria-hidden="true">●</span>Ball size</h3>
+          <div class="options" aria-label="Ball size">
+            <button id="ballSmall" type="button" class="active" aria-pressed="true">Small</button>
+            <button id="ballMedium" type="button" aria-pressed="false">Med</button>
+            <button id="ballLarge" type="button" aria-pressed="false">Large</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="panelSection" aria-labelledby="powerHeading">
+      <h3 class="sectionHeading" id="powerHeading"><span class="sectionIcon" aria-hidden="true">ϟ</span>Power-ups</h3>
+      <div class="powerGuide"><span class="playerTag">P1</span><span class="powerChip"><b>BIG</b><kbd>Z</kbd>/<kbd>1</kbd></span><span class="powerChip"><b>SLOW</b><kbd>X</kbd>/<kbd>2</kbd></span><span class="powerChip"><b>MINI</b><kbd>C</kbd>/<kbd>3</kbd></span></div>
+      <div class="powerGuide"><span class="playerTag">P2</span><span class="powerChip"><b>BIG</b><kbd>7</kbd></span><span class="powerChip"><b>SLOW</b><kbd>8</kbd></span><span class="powerChip"><b>MINI</b><kbd>9</kbd></span></div>
+      <p class="panelNote">1 point lost = 1 bar · Power-up = 2 bars<br>Two Hands: 4 hits = 1 bar · BIG / SLOW affect both</p>
+      <div class="statusCard"><p id="powerStatus" aria-live="polite">P1 charge: 0/6 segments</p><p id="recordStatus" aria-live="polite">Local records</p></div>
+    </section>
+    <button id="fullscreen" type="button"><span class="fullscreenIcon" aria-hidden="true">⛶</span>Toggle fullscreen <kbd>F</kbd></button>
+    <div class="panelCredits" aria-label="Developer credits">
+      <span>by Fabricio Carol Developer</span>
+      <a href="https://www.linkedin.com/in/fabricio-carol/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
+        <span class="linkedinMark" aria-hidden="true">in</span>
+      </a>
+      <a href="https://github.com/Fabry01000011/" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" title="GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        <span class="visuallyHidden">GitHub</span>
+      </a>
+    </div>
+  </section>
+  <button id="controlsToggle" type="button" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="controlsPanel"><span class="toggleIcon" aria-hidden="true">⚙︎</span></button>
+  <footer class="creditFooter" aria-label="Developer credits">
+    <span>by Fabricio Carol Developer</span>
+    <a href="https://www.linkedin.com/in/fabricio-carol/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
+      <span class="linkedinMark" aria-hidden="true">in</span>
+    </a>
+    <a href="https://github.com/Fabry01000011/" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" title="GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+      <span class="visuallyHidden">GitHub</span>
+    </a>
+  </footer>
+  <script>
+    const canvas = document.querySelector('#game'), ctx = canvas.getContext('2d');
+    const powerStatus = document.querySelector('#powerStatus');
+    const recordStatus = document.querySelector('#recordStatus');
+    const controlsPanel = document.querySelector('#controlsPanel');
+    const controlsToggle = document.querySelector('#controlsToggle');
+    const W = 960, H = 480, PH = 88;
+    let player, cpu, ball, score, keys = {}, paused = false, pausedBeforeControls = false, retryPrompt = false, pausedBeforeRetry = false;
+    let gameMode = 'single';
+    let touchCount = 0;
+    let lastRunHits = 0;
+    let matchLength = 5, matchWins = [0, 0], gameOver = false, matchWinner = -1;
+    let speedMode = 'normal';
+    let ballRadius = 7;
+    let playerHeight = PH, cpuHeight = PH;
+    let powerCharges = [0, 0];
+    let boostUntil = [0, 0], slowUntil = [0, 0], shrinkUntil = [0, 0];
+    let difficulty = 'medium', cpuAimOffset = 0;
+    const recordKey = 'pong-local-record-v1';
+    let localRecord = { singleBestSeries: 0, twoPlayerBestSeries: [0, 0], twoHandsHits: 0 };
+    try {
+      const savedRecord = JSON.parse(localStorage.getItem(recordKey) || '{}');
+      localRecord.singleBestSeries = Number(savedRecord.singleBestSeries) || 0;
+      localRecord.twoPlayerBestSeries = Array.isArray(savedRecord.twoPlayerBestSeries)
+        ? savedRecord.twoPlayerBestSeries.map(value => Number(value) || 0).slice(0, 2)
+        : [0, 0];
+      while (localRecord.twoPlayerBestSeries.length < 2) localRecord.twoPlayerBestSeries.push(0);
+      localRecord.twoHandsHits = Number(savedRecord.twoHandsHits) || 0;
+    } catch { /* Storage may be unavailable in private or restricted contexts. */ }
+    const difficultySettings = {
+      easy: { speed: 2.2, aimError: 90 },
+      medium: { speed: 3.4, aimError: 36 },
+      hard: { speed: 4.6, aimError: 8 }
+    };
+    const speedSettings = { slow: 0.75, normal: 1, fast: 1.3 };
+    function saveLocalRecord() {
+      try { localStorage.setItem(recordKey, JSON.stringify(localRecord)); } catch { /* Keep playing if storage is unavailable. */ }
+      updateRecordDisplay();
+    }
+    function updateRecordDisplay() {
+      if (gameMode === 'twoHands') {
+        recordStatus.textContent = `Two Hands record: ${localRecord.twoHandsHits} consecutive hits`;
+      } else if (gameMode === 'two') {
+        recordStatus.textContent = `2 Players records: P1 ${localRecord.twoPlayerBestSeries[0]} · P2 ${localRecord.twoPlayerBestSeries[1]} games`;
+      } else {
+        recordStatus.textContent = `1 Player record: ${localRecord.singleBestSeries} games won in one series`;
+      }
+    }
+    updateRecordDisplay();
+    function updatePowerDisplay() {
+      powerStatus.textContent = gameMode === 'twoHands'
+        ? `Two Hands · Hits: ${touchCount} · Charge: ${powerCharges[0]}/6 segments`
+        : gameMode === 'two'
+          ? `P1 charge: ${powerCharges[0]}/6 · P2 charge: ${powerCharges[1]}/6 segments`
+          : `P1 charge: ${powerCharges[0]}/6 segments`;
+    }
+    function activatePowerUp(type, side) {
+      if (gameMode === 'twoHands') {
+        if (powerCharges[0] < 2 || !['big', 'slow'].includes(type)) return;
+        powerCharges[0] -= 2;
+        const expiresAt = performance.now() + (type === 'big' ? 5000 : 10000);
+        if (type === 'big') boostUntil = [expiresAt, expiresAt];
+        if (type === 'slow') slowUntil = [expiresAt, expiresAt];
+        updatePowerDisplay();
+        return;
+      }
+      if (powerCharges[side] < 2) return;
+      powerCharges[side] -= 2;
+      const now = performance.now();
+      if (type === 'big') boostUntil[side] = now + 5000;
+      if (type === 'slow') slowUntil[side] = now + 10000;
+      if (type === 'mini') shrinkUntil[1 - side] = now + 5000;
+      updatePowerDisplay();
+    }
+    function recordPaddleHit() {
+      if (gameMode !== 'twoHands') return;
+      touchCount++;
+      if (touchCount > localRecord.twoHandsHits) {
+        localRecord.twoHandsHits = touchCount;
+        saveLocalRecord();
+      }
+      if (touchCount % 4 === 0) addPowerCharge(0);
+      else updatePowerDisplay();
+    }
+    function addPowerCharge(side) {
+      powerCharges[side] = Math.min(6, powerCharges[side] + 1);
+      updatePowerDisplay();
+    }
+    function updateCpuAimOffset() {
+      cpuAimOffset = (Math.random() * 2 - 1) * difficultySettings[difficulty].aimError;
+    }
+    function serve(direction) {
+      ball = { x: W / 2, y: H / 2, vx: 5 * direction, vy: Math.random() * 4 - 2 };
+      updateCpuAimOffset();
+    }
+    function reset() {
+      player = cpu = (H - PH) / 2;
+      playerHeight = cpuHeight = PH;
+      powerCharges = [0, 0];
+      touchCount = 0; lastRunHits = 0;
+      boostUntil = [0, 0]; slowUntil = [0, 0]; shrinkUntil = [0, 0];
+      score = [0, 0]; matchWins = [0, 0]; gameOver = false; matchWinner = -1;
+      paused = false; retryPrompt = false; pausedBeforeRetry = false;
+      updatePowerDisplay();
+      serve(Math.random() < .5 ? -1 : 1);
+    }
+    function awardPoint(side, serveDirection) {
+      score[side]++;
+      if (side === 1) addPowerCharge(0);
+      if (side === 0 && gameMode === 'two') addPowerCharge(1);
+      if (score[side] >= 5) {
+        matchWins[side]++;
+        score = [0, 0];
+        if (matchWins[side] >= Math.ceil(matchLength / 2)) {
+          gameOver = true;
+          matchWinner = side;
+          paused = true;
+          if (gameMode === 'single') localRecord.singleBestSeries = Math.max(localRecord.singleBestSeries, matchWins[0]);
+          if (gameMode === 'two') {
+            localRecord.twoPlayerBestSeries[0] = Math.max(localRecord.twoPlayerBestSeries[0], matchWins[0]);
+            localRecord.twoPlayerBestSeries[1] = Math.max(localRecord.twoPlayerBestSeries[1], matchWins[1]);
+          }
+          if (gameMode !== 'twoHands') saveLocalRecord();
+          return;
+        }
+      }
+      serve(serveDirection);
+    }
+    function finishTwoHandsRun() {
+      lastRunHits = touchCount;
+      if (lastRunHits > localRecord.twoHandsHits) {
+        localRecord.twoHandsHits = lastRunHits;
+        saveLocalRecord();
+      }
+      touchCount = 0;
+      gameOver = true;
+      paused = true;
+      matchWinner = -1;
+      updatePowerDisplay();
+    }
+    function resize() {
+      const dpr = devicePixelRatio || 1;
+      canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr;
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    }
+    function drawPowerLabel(label, x, y, expiresAt, now) {
+      const remaining = expiresAt - now;
+      if (remaining <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, remaining / 900);
+      ctx.fillStyle = '#f3f4f6';
+      ctx.font = 'bold 20px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y);
+      ctx.restore();
+    }
+    function frame() {
+      const now = performance.now();
+      if (!paused && !gameOver) {
+        const nextPlayerHeight = PH * (now < boostUntil[0] ? 2 : 1) * (now < shrinkUntil[0] ? 0.5 : 1);
+        const nextCpuHeight = PH * (now < boostUntil[1] ? 2 : 1) * (now < shrinkUntil[1] ? 0.5 : 1);
+        if (nextPlayerHeight !== playerHeight) player += (playerHeight - nextPlayerHeight) / 2;
+        if (nextCpuHeight !== cpuHeight) cpu += (cpuHeight - nextCpuHeight) / 2;
+        playerHeight = nextPlayerHeight;
+        cpuHeight = nextCpuHeight;
+        if (keys.w) player -= 6;
+        if (keys.s) player += 6;
+        player = Math.max(0, Math.min(H - playerHeight, player));
+        if (gameMode === 'two' || gameMode === 'twoHands') {
+          if (keys.arrowup || keys.i) cpu -= 6;
+          if (keys.arrowdown || keys.k) cpu += 6;
+        } else {
+          const cpuSpeed = difficultySettings[difficulty].speed;
+          const cpuTarget = ball.y + cpuAimOffset - cpuHeight / 2;
+          cpu += Math.max(-cpuSpeed, Math.min(cpuSpeed, cpuTarget - cpu));
+        }
+        cpu = Math.max(0, Math.min(H - cpuHeight, cpu));
+        const slowed = (ball.x < W / 2 && now < slowUntil[0]) || (ball.x >= W / 2 && now < slowUntil[1]);
+        const motionScale = speedSettings[speedMode] * (slowed ? 0.45 : 1);
+        ball.x += ball.vx * motionScale; ball.y += ball.vy * motionScale;
+        if (ball.y < ballRadius || ball.y > H - ballRadius) ball.vy *= -1;
+        if (ball.vx < 0 && ball.x < 34 && ball.x > 20 && ball.y > player - ballRadius && ball.y < player + playerHeight + ballRadius) {
+          ball.vx = Math.abs(ball.vx) * 1.04; ball.vy = (ball.y - player - playerHeight / 2) / (playerHeight / 2) * 5;
+          recordPaddleHit();
+        }
+        if (ball.vx > 0 && ball.x > W - 34 && ball.x < W - 20 && ball.y > cpu - ballRadius && ball.y < cpu + cpuHeight + ballRadius) {
+          ball.vx = -Math.abs(ball.vx) * 1.04; ball.vy = (ball.y - cpu - cpuHeight / 2) / (cpuHeight / 2) * 5;
+          recordPaddleHit();
+        }
+        if (ball.x < 0) {
+          if (gameMode === 'twoHands') {
+            finishTwoHandsRun();
+          } else {
+            awardPoint(1, 1);
+          }
+        }
+        if (ball.x > W) {
+          if (gameMode === 'twoHands') {
+            finishTwoHandsRun();
+          } else {
+            awardPoint(0, -1);
+          }
+        }
+      }
+      ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#303640';
+      for (let y = 12; y < H; y += 24) ctx.fillRect(W / 2 - 1, y, 2, 12);
+      ctx.fillStyle = '#f3f4f6'; ctx.font = '32px system-ui'; ctx.textAlign = 'center';
+      if (gameMode === 'twoHands') {
+        ctx.fillText(touchCount, W / 2, 52);
+        drawPowerMeter(W / 2, powerCharges[0]);
+      } else {
+        ctx.fillText(score[0], W / 4, 52); ctx.fillText(score[1], W * 3 / 4, 52);
+        drawPowerMeter(W / 4, powerCharges[0]);
+        if (gameMode === 'two') drawPowerMeter(W * 3 / 4, powerCharges[1]);
+        ctx.font = '12px system-ui';
+        ctx.fillText(`${matchWins[0]} games`, W / 4, 94);
+        ctx.fillText(`${matchWins[1]} games`, W * 3 / 4, 94);
+      }
+      ctx.fillStyle = '#f3f4f6';
+      ctx.fillRect(24, player, 10, playerHeight); ctx.fillRect(W - 34, cpu, 10, cpuHeight);
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, ballRadius, 0, Math.PI * 2); ctx.fill();
+      drawPowerLabel('BIG', 80, 110, boostUntil[0], now);
+      drawPowerLabel('BIG', W - 80, 110, boostUntil[1], now);
+      drawPowerLabel('SLOW', W / 4, 110, slowUntil[0], now);
+      drawPowerLabel('SLOW', W * 3 / 4, 110, slowUntil[1], now);
+      drawPowerLabel('mini', 80, 140, shrinkUntil[0], now);
+      drawPowerLabel('mini', W - 80, 140, shrinkUntil[1], now);
+      if (paused || retryPrompt || gameOver) {
+        ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fff'; ctx.font = '20px system-ui';
+        const winnerName = gameMode === 'twoHands'
+          ? 'Ball escaped!'
+          : matchWinner === 0 ? 'Player 1 wins!' : gameMode === 'single' ? 'CPU wins!' : 'Player 2 wins!';
+        ctx.fillText(gameOver ? winnerName : retryPrompt ? 'Retry?' : 'PAUSED', W / 2, H / 2 - (gameOver ? 12 : 0));
+        if (gameOver) {
+          ctx.font = '15px system-ui';
+          const resultLine = gameMode === 'twoHands'
+            ? `This run: ${lastRunHits} hits`
+            : `Match ${matchWins[0]}–${matchWins[1]}`;
+          ctx.fillText(resultLine, W / 2, H / 2 + 15);
+          ctx.font = '13px system-ui';
+          const recordLine = gameMode === 'twoHands'
+            ? `Two Hands record: ${localRecord.twoHandsHits} consecutive hits`
+            : gameMode === 'two'
+              ? `Records · P1: ${localRecord.twoPlayerBestSeries[0]} games · P2: ${localRecord.twoPlayerBestSeries[1]} games`
+              : `1 Player record: ${localRecord.singleBestSeries} games won in one series`;
+          ctx.fillText(recordLine, W / 2, H / 2 + 39);
+          ctx.fillText('Press Space or W/S · I/K · ↑/↓ to play again', W / 2, H / 2 + 62);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    function drawPowerMeter(centerX, charge) {
+      const segmentWidth = 10, segmentGap = 3;
+      const meterWidth = 6 * segmentWidth + 5 * segmentGap;
+      const startX = centerX - meterWidth / 2;
+      for (let index = 0; index < 6; index++) {
+        ctx.fillStyle = index < charge ? '#67e8b3' : '#3a414c';
+        ctx.fillRect(startX + index * (segmentWidth + segmentGap), 64, segmentWidth, 5);
+      }
+    }
+    addEventListener('keydown', e => {
+      if (['ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
+      if (e.key === 'Escape' && !controlsPanel.hidden) {
+        closeControls();
+        return;
+      }
+      if (e.key === 'Escape' && retryPrompt) {
+        retryPrompt = false;
+        paused = pausedBeforeRetry;
+        return;
+      }
+      if (!controlsPanel.hidden) return;
+      const key = e.key.toLowerCase();
+      if (gameOver) {
+        if (!e.repeat && [' ', 'w', 's', 'i', 'k', 'arrowup', 'arrowdown'].includes(key)) reset();
+        return;
+      }
+      if (e.key.toLowerCase() === 'r' && !e.repeat) {
+        if (retryPrompt) {
+          reset();
+        } else {
+          pausedBeforeRetry = paused;
+          retryPrompt = true;
+          paused = true;
+        }
+        return;
+      }
+      if (retryPrompt || gameOver) return;
+      keys[key] = true;
+      if (!e.repeat) {
+        if (gameMode === 'twoHands') {
+          const power = { z: 'big', '1': 'big', x: 'slow', '2': 'slow', '7': 'big', '8': 'slow' }[key];
+          if (power) activatePowerUp(power, 0);
+        } else {
+          const playerOnePower = { z: 'big', '1': 'big', x: 'slow', '2': 'slow', c: 'mini', '3': 'mini' }[key];
+          const playerTwoPower = { '7': 'big', '8': 'slow', '9': 'mini' }[key];
+          if (playerOnePower) activatePowerUp(playerOnePower, 0);
+          if (gameMode === 'two' && playerTwoPower) activatePowerUp(playerTwoPower, 1);
+        }
+      }
+      if (e.key === ' ') paused = !paused;
+      if (e.key.toLowerCase() === 'f') toggleFullscreen();
+    });
+    addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+    const activePointers = new Map();
+    function pointerSide(e) {
+      if (gameMode === 'single') return 0;
+      const rect = canvas.getBoundingClientRect();
+      if (matchMedia('(orientation: portrait)').matches) {
+        return e.clientY < rect.top + rect.height / 2 ? 0 : 1;
+      }
+      return e.clientX < rect.left + rect.width / 2 ? 0 : 1;
+    }
+    function movePaddleWithPointer(e, side) {
+      const rect = canvas.getBoundingClientRect();
+      const isPortrait = matchMedia('(orientation: portrait)').matches;
+      const normalizedY = isPortrait
+        ? (rect.right - e.clientX) / rect.width
+        : (e.clientY - rect.top) / rect.height;
+      const paddleHeight = side === 0 ? playerHeight : cpuHeight;
+      const position = Math.max(0, Math.min(H - paddleHeight, normalizedY * H - paddleHeight / 2));
+      if (side === 0) player = position;
+      else if (gameMode !== 'single') cpu = position;
+    }
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') e.preventDefault();
+      const side = pointerSide(e);
+      activePointers.set(e.pointerId, side);
+      if (e.pointerType === 'touch' && canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      movePaddleWithPointer(e, side);
+    });
+    canvas.addEventListener('pointermove', e => {
+      const side = activePointers.get(e.pointerId);
+      if (side !== undefined && (e.pointerType === 'touch' || e.buttons)) movePaddleWithPointer(e, side);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(eventName => {
+      canvas.addEventListener(eventName, e => activePointers.delete(e.pointerId));
+    });
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      if ((gameMode === 'two' || gameMode === 'twoHands') && e.shiftKey) {
+        cpu += Math.sign(e.deltaY) * 22;
+        cpu = Math.max(0, Math.min(H - cpuHeight, cpu));
+        return;
+      }
+      player += Math.sign(e.deltaY) * 22;
+      player = Math.max(0, Math.min(H - playerHeight, player));
+    }, { passive: false });
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    addEventListener('resize', resize); reset(); resize(); frame();
+    function openControls() {
+      if (controlsPanel.hidden) pausedBeforeControls = paused;
+      paused = true;
+      keys = {};
+      controlsPanel.classList.remove('is-closing');
+      controlsPanel.hidden = false;
+      controlsPanel.inert = false;
+      controlsToggle.setAttribute('aria-expanded', 'true');
+    }
+    function closeControls() {
+      if (controlsToggle.getAttribute('aria-expanded') !== 'true') return;
+      controlsPanel.classList.add('is-closing');
+      controlsToggle.setAttribute('aria-expanded', 'false');
+      controlsPanel.inert = true;
+      controlsToggle.focus();
+    }
+    controlsPanel.addEventListener('animationend', e => {
+      if (e.animationName === 'controls-close') {
+        controlsPanel.hidden = true;
+        controlsPanel.classList.remove('is-closing');
+        paused = pausedBeforeControls;
+      }
+    });
+    controlsToggle.addEventListener('click', () => {
+      if (controlsToggle.getAttribute('aria-expanded') === 'true') closeControls();
+      else openControls();
+    });
+    document.getElementById('controlsClose').addEventListener('click', closeControls);
+    const modeButtons = {
+      single: document.getElementById('modeSingle'),
+      two: document.getElementById('modeTwoPlayers'),
+      twoHands: document.getElementById('modeTwoHands')
+    };
+    Object.entries(modeButtons).forEach(([mode, button]) => {
+      button.addEventListener('click', () => {
+        gameMode = mode;
+        keys = {};
+        reset();
+        updateRecordDisplay();
+        updatePowerDisplay();
+        Object.entries(modeButtons).forEach(([buttonMode, modeButton]) => {
+          const isActive = buttonMode === mode;
+          modeButton.classList.toggle('active', isActive);
+          modeButton.setAttribute('aria-pressed', String(isActive));
+        });
+      });
+    });
+    const matchButtons = {
+      5: document.getElementById('bestOf5'),
+      7: document.getElementById('bestOf7')
+    };
+    Object.entries(matchButtons).forEach(([length, button]) => {
+      button.addEventListener('click', () => {
+        matchLength = Number(length);
+        matchWins = [0, 0];
+        score = [0, 0];
+        gameOver = false;
+        paused = false;
+        retryPrompt = false;
+        Object.entries(matchButtons).forEach(([buttonLength, matchButton]) => {
+          const isActive = buttonLength === length;
+          matchButton.classList.toggle('active', isActive);
+          matchButton.setAttribute('aria-pressed', String(isActive));
+        });
+        serve(Math.random() < .5 ? -1 : 1);
+      });
+    });
+    const fullscreenButton = document.getElementById('fullscreen');
+    fullscreenButton.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) {
+        document.body.classList.add('fullscreen');
+        resize();
+      } else {
+        document.body.classList.remove('fullscreen');
+        resize();
+      }
+    });
+    const sizeButtons = document.querySelectorAll('.options[aria-label="Ball size"] button');
+    sizeButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        sizeButtons.forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+        sizeButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn === button)));
+        if (button.id === 'ballSmall') ballRadius = 7;
+        if (button.id === 'ballMedium') ballRadius = 12;
+        if (button.id === 'ballLarge') ballRadius = 18;
+      });
+    });
+    const difficultyButtons = {
+      easy: document.getElementById('difficultyEasy'),
+      medium: document.getElementById('difficultyMedium'),
+      hard: document.getElementById('difficultyHard')
+    };
+    Object.entries(difficultyButtons).forEach(([level, button]) => {
+      button.addEventListener('click', () => {
+        difficulty = level;
+        updateCpuAimOffset();
+        Object.entries(difficultyButtons).forEach(([buttonLevel, difficultyButton]) => {
+          const isActive = buttonLevel === level;
+          difficultyButton.classList.toggle('active', isActive);
+          difficultyButton.setAttribute('aria-pressed', String(isActive));
+        });
+      });
+    });
+    const speedButtons = {
+      slow: document.getElementById('speedSlow'),
+      normal: document.getElementById('speedNormal'),
+      fast: document.getElementById('speedFast')
+    };
+    Object.entries(speedButtons).forEach(([mode, button]) => {
+      button.addEventListener('click', () => {
+        speedMode = mode;
+        Object.entries(speedButtons).forEach(([buttonMode, speedButton]) => {
+          const isActive = buttonMode === mode;
+          speedButton.classList.toggle('active', isActive);
+          speedButton.setAttribute('aria-pressed', String(isActive));
+        });
+      });
+    });
+  </script>
+</body>
+</html>
