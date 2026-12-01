@@ -248,6 +248,8 @@
         <button id="audioScreen" type="button" class="active" aria-pressed="true">Tab / screen</button>
         <button id="audioMic" type="button" aria-pressed="false">Microphone</button>
       </div>
+      <label><span>Auto-start microphone</span><input id="vizAutoMic" type="checkbox"></label>
+      <p class="panelNote">Listens through your microphone, so music must play through speakers. Keep microphone permission enabled in your browser.</p>
       <div class="options" aria-label="Visualizer effects">
         <button id="effectSpectrum" type="button" aria-pressed="false">Spectrum</button>
         <button id="effectPulse" type="button" aria-pressed="false">Pulse</button>
@@ -809,7 +811,7 @@
 
     class VisualizerSettings {
       constructor() {
-        const defaults = { enabled: true, quality: 'eco', source: 'screen', effect: 'pulse', intensity: 1, sensitivity: 1.6, opacity: 0.25, resolution: '720', fps: 30 };
+        const defaults = { enabled: true, quality: 'eco', source: 'screen', effect: 'pulse', intensity: 1, sensitivity: 1.6, opacity: 0.25, resolution: '720', fps: 30, autoMic: false };
         try {
           const saved = JSON.parse(localStorage.getItem('pong-visualizer-settings') || '{}');
           this.values = { ...defaults, ...saved };
@@ -818,6 +820,7 @@
         }
         catch { this.values = { ...defaults }; }
         this.values.enabled = this.values.enabled !== false;
+        this.values.autoMic = this.values.autoMic === true;
         if (!['eco', 'ultra'].includes(this.values.quality)) this.values.quality = 'eco';
         if (!['screen', 'mic'].includes(this.values.source)) this.values.source = 'screen';
         if (!['spectrum', 'pulse', 'grid'].includes(this.values.effect)) this.values.effect = 'pulse';
@@ -1123,6 +1126,7 @@
     viz('vizOpacity').value = vizSettings.opacity;
     viz('vizResolution').value = vizSettings.resolution;
     viz('vizFps').value = String(vizSettings.fps);
+    viz('vizAutoMic').checked = vizSettings.autoMic;
     function refreshVisualizerStatus(message) {
       const current = visualizer.settings.values;
       const sourceName = visualizer.analyzer ? (current.source === 'screen' ? 'Tab/screen audio' : 'Microphone') : 'No audio';
@@ -1150,6 +1154,10 @@
     }
     function selectAudioSource(source) {
       if (visualizer.settings.values.source !== source && visualizer.analyzer) visualizer.stopAudio();
+      if (source !== 'mic' && visualizer.settings.values.autoMic) {
+        visualizer.set('autoMic', false);
+        viz('vizAutoMic').checked = false;
+      }
       visualizer.set('source', source);
       viz('audioScreen').classList.toggle('active', source === 'screen');
       viz('audioMic').classList.toggle('active', source === 'mic');
@@ -1158,11 +1166,17 @@
     }
     selectQuality(vizSettings.quality);
     selectEffect(vizSettings.effect);
-    selectAudioSource(vizSettings.source);
+    selectAudioSource(vizSettings.autoMic ? 'mic' : vizSettings.source);
     Object.entries(effectButtons).forEach(([effect, button]) => {
       button.addEventListener('click', () => selectEffect(effect));
     });
-    viz('vizEnabled').addEventListener('change', e => visualizer.set('enabled', e.target.checked));
+    viz('vizEnabled').addEventListener('change', async e => {
+      visualizer.set('enabled', e.target.checked);
+      if (e.target.checked && vizSettings.autoMic && !visualizer.analyzer) {
+        try { await visualizer.startAudio(); }
+        catch (error) { refreshVisualizerStatus(error.message || 'Auto-start microphone failed.'); }
+      }
+    });
     viz('qualityEco').addEventListener('click', () => {
       visualizer.set('quality', 'eco'); visualizer.set('resolution', '720'); visualizer.set('fps', 30);
       viz('vizResolution').value = '720'; viz('vizFps').value = '30'; selectQuality('eco');
@@ -1173,17 +1187,48 @@
     });
     viz('audioScreen').addEventListener('click', () => selectAudioSource('screen'));
     viz('audioMic').addEventListener('click', () => selectAudioSource('mic'));
+    viz('vizAutoMic').addEventListener('change', async e => {
+      if (!e.target.checked) {
+        visualizer.set('autoMic', false);
+        if (visualizer.settings.values.source === 'mic') visualizer.stopAudio();
+        return;
+      }
+      selectAudioSource('mic');
+      if (!visualizer.settings.values.enabled) {
+        visualizer.set('autoMic', true);
+        refreshVisualizerStatus('Auto-start microphone will begin when the visualizer is enabled.');
+        return;
+      }
+      try {
+        await visualizer.startAudio();
+        visualizer.set('autoMic', true);
+        refreshVisualizerStatus('Auto-start microphone enabled. Play music through speakers.');
+      } catch (error) {
+        e.target.checked = false;
+        visualizer.set('autoMic', false);
+        refreshVisualizerStatus(error.message || 'Microphone capture failed.');
+      }
+    });
     viz('audioStart').addEventListener('click', async () => {
       try { await visualizer.startAudio(); }
       catch (error) { refreshVisualizerStatus(error.message || 'Audio capture failed.'); }
     });
-    viz('audioStop').addEventListener('click', () => visualizer.stopAudio());
+    viz('audioStop').addEventListener('click', () => {
+      viz('vizAutoMic').checked = false;
+      visualizer.set('autoMic', false);
+      visualizer.stopAudio();
+    });
     viz('vizIntensity').addEventListener('input', e => visualizer.set('intensity', Number(e.target.value)));
     viz('vizSensitivity').addEventListener('input', e => visualizer.set('sensitivity', Number(e.target.value)));
     viz('vizOpacity').addEventListener('input', e => visualizer.set('opacity', Number(e.target.value)));
     viz('vizResolution').addEventListener('change', e => visualizer.set('resolution', e.target.value));
     viz('vizFps').addEventListener('change', e => visualizer.set('fps', Number(e.target.value)));
     refreshVisualizerStatus();
+    if (vizSettings.autoMic && vizSettings.enabled) {
+      visualizer.startAudio().catch(error => {
+        refreshVisualizerStatus(error.message || 'Auto-start microphone failed. Check microphone permission.');
+      });
+    }
   </script>
 </body>
 </html>
