@@ -494,7 +494,8 @@
           cpu += Math.max(-cpuSpeed, Math.min(cpuSpeed, cpuTarget - cpu));
         }
         cpu = Math.max(0, Math.min(H - cpuHeight, cpu));
-        const slowed = (ball.x < W / 2 && now < slowUntil[0]) || (ball.x >= W / 2 && now < slowUntil[1]);
+        const slowed = (ball.x < W / 2 && ball.vx < 0 && now < slowUntil[0]) ||
+          (ball.x >= W / 2 && ball.vx > 0 && now < slowUntil[1]);
         const motionScale = speedSettings[speedMode] * (slowed ? 0.45 : 1);
         ball.x += ball.vx * motionScale; ball.y += ball.vy * motionScale;
         if (ball.y < ballRadius || ball.y > H - ballRadius) ball.vy *= -1;

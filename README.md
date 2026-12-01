@@ -31,6 +31,7 @@ En Settings también puedes reproducir la playlist integrada de YouTube Music. P
 
 Cada punto concedido añade un segmento a la carga del jugador, hasta seis. Cada power-up consume dos segmentos:
 
+- **SLOW** dura 10 segundos y reduce la velocidad solo mientras el balón se acerca a la paleta afectada; tras el rebote vuelve a la velocidad normal.
 - P1: `Z` / `1` BIG, `X` / `2` SLOW, `C` / `3` MINI.
 - P2: `7` BIG, `8` SLOW, `9` MINI.
 - Two Hands: `Z` / `1` BIG y `X` / `2` SLOW afectan a ambas paletas; cada cuatro golpes añade un segmento.
