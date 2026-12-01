@@ -388,6 +388,15 @@
       serveCountdown = null;
       updateCpuAimOffset();
     }
+    function bounceFromPaddle(paddleY, paddleHeight, direction) {
+      const speed = Math.hypot(ball.vx, ball.vy);
+      const offset = Math.max(-1, Math.min(1,
+        (ball.y - paddleY - paddleHeight / 2) / (paddleHeight / 2)
+      ));
+      const angle = offset * Math.PI / 4;
+      ball.vx = direction * speed * Math.cos(angle);
+      ball.vy = speed * Math.sin(angle);
+    }
     function startServe() {
       if (serveWaiting && serveCountdown === null) serveCountdown = 2000;
     }
@@ -460,8 +469,9 @@
         if (serveWaiting && serveCountdown !== null) {
           serveCountdown -= delta;
           if (serveCountdown <= 0) {
-            ball.vx = 5 * serveDirection;
-            ball.vy = Math.random() * 4 - 2;
+            const serveAngle = (Math.random() * 2 - 1) * 0.35;
+            ball.vx = 5 * serveDirection * Math.cos(serveAngle);
+            ball.vy = 5 * Math.sin(serveAngle);
             serveWaiting = false;
             serveCountdown = null;
           }
@@ -489,11 +499,11 @@
         ball.x += ball.vx * motionScale; ball.y += ball.vy * motionScale;
         if (ball.y < ballRadius || ball.y > H - ballRadius) ball.vy *= -1;
         if (ball.vx < 0 && ball.x < 34 && ball.x > 20 && ball.y > player - ballRadius && ball.y < player + playerHeight + ballRadius) {
-          ball.vx = Math.abs(ball.vx) * 1.04; ball.vy = (ball.y - player - playerHeight / 2) / (playerHeight / 2) * 5;
+          bounceFromPaddle(player, playerHeight, 1);
           recordPaddleHit();
         }
         if (ball.vx > 0 && ball.x > W - 34 && ball.x < W - 20 && ball.y > cpu - ballRadius && ball.y < cpu + cpuHeight + ballRadius) {
-          ball.vx = -Math.abs(ball.vx) * 1.04; ball.vy = (ball.y - cpu - cpuHeight / 2) / (cpuHeight / 2) * 5;
+          bounceFromPaddle(cpu, cpuHeight, -1);
           recordPaddleHit();
         }
         if (ball.x < 0) {
