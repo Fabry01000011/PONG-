@@ -1,14 +1,14 @@
-# Pong 👍
+# PONGLEX
 
-Juego de Pong ligero para navegador, construido con HTML, CSS y JavaScript vanilla. No necesita dependencias ni proceso de build.
+PONGLEX combina el arcade clásico de PONG con la energía electrónica de Skrillex. Es un juego ligero para navegador, hecho con HTML, CSS y JavaScript vanilla; no necesita dependencias ni proceso de build.
 
 ## Jugar
 
-[Abrir Pong en GitHub Pages](https://fabry01000011.github.io/PONG-/)
+[Abrir PONGLEX en GitHub Pages](https://fabry01000011.github.io/PONGLEX/)
 
 ## Ejecutar
 
-Descarga o clona el repositorio completo y abre `PONG.html` en un navegador moderno. Mantén [1 Hour Skrillex.mp3](./1%20Hour%20Skrillex.mp3) en la misma carpeta que `PONG.html`; el reproductor integrado lo usa como fuente principal de música y del visualizador.
+Descarga o clona el repositorio completo y abre `PONG.html` en un navegador moderno. Mantén [PONGLEX-logo.png](./PONGLEX-logo.png) y [1 Hour Skrillex.mp3](./1%20Hour%20Skrillex.mp3) en la misma carpeta que `PONG.html`; el logo se muestra en el banner y el reproductor integrado usa el MP3 como fuente principal de música y del visualizador.
 
 ## Controles
 
@@ -51,4 +51,4 @@ Los récords y el ranking se guardan localmente en el navegador mediante `localS
 
 ## Publicar con GitHub Pages
 
-GitHub Pages publica automáticamente la rama `main` desde la carpeta raíz. La portada redirige al juego en `PONG.html`. Sitio publicado: [fabry01000011.github.io/PONG-](https://fabry01000011.github.io/PONG-/).
+GitHub Pages publica automáticamente la rama `main` desde la carpeta raíz. La portada redirige al juego en `PONG.html`. Sitio publicado: [fabry01000011.github.io/PONGLEX](https://fabry01000011.github.io/PONGLEX/).
