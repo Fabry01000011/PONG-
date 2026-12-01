@@ -143,12 +143,29 @@
       .creditFooter, .panelCredits { gap: 7px; font-size: .6rem; }
       .creditFooter { padding: 4px 7px; }
     }
+    .arena { position: relative; width: 100%; aspect-ratio: 2 / 1; background: #171a20; overflow: hidden; border-radius: 8px; }
+    .arena #game { position: relative; z-index: 1; width: 100%; height: 100%; aspect-ratio: auto; background: transparent; }
+    .arena #visualizer { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; pointer-events: none; }
+    body.fullscreen .arena { width: 100vw; min-height: 0; flex: 1; aspect-ratio: auto; border-radius: 0; }
+    body.fullscreen .arena canvas { width: 100%; height: 100%; min-height: 0; flex: none; border: 0; border-radius: 0; }
+    #visualizerSettings label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; color: #aab1bc; font-size: .72rem; }
+    #visualizerSettings input[type="range"] { width: 48%; accent-color: #67e8b3; }
+    #visualizerSettings select { max-width: 125px; padding: 6px; border: 1px solid #343943; border-radius: 5px; background: #101216; color: #f3f4f6; }
+    #visualizerSettings button { margin: 4px 4px 0 0; }
+    #visualizerStatus { min-height: 1.2em; margin: 7px 0 0; color: #a8f3d4; font-size: .68rem; }
+    @media (orientation: portrait) {
+      main .arena { width: 100%; height: 100%; min-height: 0; flex: 1; aspect-ratio: auto; border-radius: 0; }
+      main .arena canvas { width: 100%; height: 100%; min-height: 0; flex: none; border: 0; border-radius: 0; }
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>PONG</h1>
-    <canvas id="game" aria-label="Pong game"></canvas>
+    <div class="arena">
+      <canvas id="visualizer" aria-hidden="true"></canvas>
+      <canvas id="game" aria-label="Pong game"></canvas>
+    </div>
   </main>
   <section id="controlsPanel" aria-labelledby="controlsTitle" hidden>
     <header class="panelHeader">
@@ -207,6 +224,33 @@
       <p class="panelNote">1 point lost = 1 bar · Power-up = 2 bars<br>Two Hands: 4 hits = 1 bar · BIG / SLOW affect both</p>
       <div class="statusCard"><p id="powerStatus" aria-live="polite">P1 charge: 0/6 segments</p><p id="recordStatus" aria-live="polite">Local records</p></div>
     </section>
+    <section class="panelSection" id="visualizerSettings" aria-labelledby="visualizerHeading">
+      <h3 class="sectionHeading" id="visualizerHeading"><span class="sectionIcon" aria-hidden="true">✦</span>Audio visualizer</h3>
+      <label><span>Visualizer</span><input id="vizEnabled" type="checkbox" checked></label>
+      <div class="options" aria-label="Graphics quality">
+        <button id="qualityEco" type="button" class="active" aria-pressed="true">ECO</button>
+        <button id="qualityUltra" type="button" aria-pressed="false">ULTRA</button>
+      </div>
+      <div class="options" aria-label="Audio source">
+        <button id="audioScreen" type="button" class="active" aria-pressed="true">Tab / screen</button>
+        <button id="audioMic" type="button" aria-pressed="false">Microphone</button>
+      </div>
+      <div class="options" aria-label="Visualizer effects">
+        <button id="effectSpectrum" type="button" aria-pressed="false">Spectrum</button>
+        <button id="effectPulse" type="button" aria-pressed="false">Pulse</button>
+        <button id="effectGrid" type="button" aria-pressed="false">Grid</button>
+        <button id="effectFull" type="button" class="active" aria-pressed="true">Full</button>
+      </div>
+      <button id="audioStart" type="button">Start audio</button>
+      <button id="audioStop" type="button" disabled>Stop audio</button>
+      <label>Intensity <input id="vizIntensity" type="range" min="0" max="2" step="0.1" value="1"></label>
+      <label>Sensitivity <input id="vizSensitivity" type="range" min="0.5" max="3" step="0.1" value="1.6"></label>
+      <label>Background opacity <input id="vizOpacity" type="range" min="0" max="1" step="0.05" value="0.45"></label>
+      <label>Resolution <select id="vizResolution"><option value="720">720p</option><option value="1080">1080p</option></select></label>
+      <label>Target FPS <select id="vizFps"><option>30</option><option>60</option><option>120</option><option>144</option></select></label>
+      <p id="visualizerStatus" aria-live="polite">ECO · 720p · 30 FPS target · No audio</p>
+      <p class="panelNote">Audio is analyzed locally only; it is never recorded or uploaded. Screen capture requires selecting the tab's audio-sharing option.</p>
+    </section>
     <button id="fullscreen" type="button"><span class="fullscreenIcon" aria-hidden="true">⛶</span>Toggle fullscreen <kbd>F</kbd></button>
     <div class="panelCredits" aria-label="Developer credits">
       <span>by Fabricio Carol Developer</span>
@@ -244,6 +288,8 @@
     let matchLength = 5, matchWins = [0, 0], gameOver = false, matchWinner = -1;
     let speedMode = 'normal';
     let ballRadius = 7;
+    let serveDirection = 1, serveWaiting = true, serveCountdown = null;
+    let lastFrameTime = performance.now();
     let playerHeight = PH, cpuHeight = PH;
     let powerCharges = [0, 0];
     let boostUntil = [0, 0], slowUntil = [0, 0], shrinkUntil = [0, 0];
@@ -322,8 +368,14 @@
       cpuAimOffset = (Math.random() * 2 - 1) * difficultySettings[difficulty].aimError;
     }
     function serve(direction) {
-      ball = { x: W / 2, y: H / 2, vx: 5 * direction, vy: Math.random() * 4 - 2 };
+      serveDirection = direction;
+      ball = { x: W / 2, y: H / 2, vx: 0, vy: 0 };
+      serveWaiting = true;
+      serveCountdown = null;
       updateCpuAimOffset();
+    }
+    function startServe() {
+      if (serveWaiting && serveCountdown === null) serveCountdown = 2000;
     }
     function reset() {
       player = cpu = (H - PH) / 2;
@@ -388,7 +440,18 @@
     }
     function frame() {
       const now = performance.now();
+      const delta = Math.min(now - lastFrameTime, 50);
+      lastFrameTime = now;
       if (!paused && !gameOver) {
+        if (serveWaiting && serveCountdown !== null) {
+          serveCountdown -= delta;
+          if (serveCountdown <= 0) {
+            ball.vx = 5 * serveDirection;
+            ball.vy = Math.random() * 4 - 2;
+            serveWaiting = false;
+            serveCountdown = null;
+          }
+        }
         const nextPlayerHeight = PH * (now < boostUntil[0] ? 2 : 1) * (now < shrinkUntil[0] ? 0.5 : 1);
         const nextCpuHeight = PH * (now < boostUntil[1] ? 2 : 1) * (now < shrinkUntil[1] ? 0.5 : 1);
         if (nextPlayerHeight !== playerHeight) player += (playerHeight - nextPlayerHeight) / 2;
@@ -451,6 +514,16 @@
       ctx.fillStyle = '#f3f4f6';
       ctx.fillRect(24, player, 10, playerHeight); ctx.fillRect(W - 34, cpu, 10, cpuHeight);
       ctx.beginPath(); ctx.arc(ball.x, ball.y, ballRadius, 0, Math.PI * 2); ctx.fill();
+      if (serveWaiting && !paused && !gameOver) {
+        ctx.fillStyle = '#9da3ae';
+        ctx.font = '13px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          serveCountdown === null ? 'PRESS ANY KEY TO SERVE' : String(Math.max(1, Math.ceil(serveCountdown / 1000))),
+          W / 2,
+          H / 2 + 42
+        );
+      }
       drawPowerLabel('BIG', 80, 110, boostUntil[0], now);
       drawPowerLabel('BIG', W - 80, 110, boostUntil[1], now);
       drawPowerLabel('SLOW', W / 4, 110, slowUntil[0], now);
@@ -505,12 +578,16 @@
       if (!controlsPanel.hidden) return;
       const key = e.key.toLowerCase();
       if (gameOver) {
-        if (!e.repeat && [' ', 'w', 's', 'i', 'k', 'arrowup', 'arrowdown'].includes(key)) reset();
+        if (!e.repeat && [' ', 'w', 's', 'i', 'k', 'arrowup', 'arrowdown'].includes(key)) {
+          reset();
+          startServe();
+        }
         return;
       }
       if (e.key.toLowerCase() === 'r' && !e.repeat) {
         if (retryPrompt) {
           reset();
+          startServe();
         } else {
           pausedBeforeRetry = paused;
           retryPrompt = true;
@@ -519,6 +596,7 @@
         return;
       }
       if (retryPrompt || gameOver) return;
+      startServe();
       keys[key] = true;
       if (!e.repeat) {
         if (gameMode === 'twoHands') {
@@ -531,7 +609,7 @@
           if (gameMode === 'two' && playerTwoPower) activatePowerUp(playerTwoPower, 1);
         }
       }
-      if (e.key === ' ') paused = !paused;
+      if (e.key === ' ' && !serveWaiting) paused = !paused;
       if (e.key.toLowerCase() === 'f') toggleFullscreen();
     });
     addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
@@ -716,6 +794,352 @@
         });
       });
     });
+
+    class VisualizerSettings {
+      constructor() {
+        const defaults = { enabled: true, quality: 'eco', source: 'screen', effect: 'full', intensity: 1, sensitivity: 1.6, opacity: 0.45, resolution: '720', fps: 30 };
+        try { this.values = { ...defaults, ...JSON.parse(localStorage.getItem('pong-visualizer-settings') || '{}') }; }
+        catch { this.values = { ...defaults }; }
+        this.values.enabled = this.values.enabled !== false;
+        if (!['eco', 'ultra'].includes(this.values.quality)) this.values.quality = 'eco';
+        if (!['screen', 'mic'].includes(this.values.source)) this.values.source = 'screen';
+        if (!['spectrum', 'pulse', 'grid', 'full'].includes(this.values.effect)) this.values.effect = 'full';
+        if (!['spectrum', 'pulse', 'grid', 'full'].includes(this.values.effect)) this.values.effect = 'full';
+        if (!['720', '1080'].includes(String(this.values.resolution))) this.values.resolution = '720';
+        this.values.resolution = String(this.values.resolution);
+        if (![30, 60, 120, 144].includes(Number(this.values.fps))) this.values.fps = this.values.quality === 'ultra' ? 144 : 30;
+        this.values.fps = Number(this.values.fps);
+        this.values.intensity = Math.max(0, Math.min(2, Number(this.values.intensity) || 0));
+        this.values.sensitivity = Math.max(0.5, Math.min(3, Number(this.values.sensitivity) || 1.6));
+        this.values.opacity = Math.max(0, Math.min(1, Number(this.values.opacity) || 0));
+      }
+      set(name, value) {
+        this.values[name] = value;
+        try { localStorage.setItem('pong-visualizer-settings', JSON.stringify(this.values)); } catch { /* Preferences are optional. */ }
+      }
+    }
+
+    class AudioAnalyzer {
+      constructor(context, stream, quality) {
+        this.context = context;
+        this.node = context.createAnalyser();
+        this.node.smoothingTimeConstant = 0.8;
+        this.source = context.createMediaStreamSource(stream);
+        this.source.connect(this.node); // Deliberately not connected to speakers.
+        this.bands = new Float32Array(3);
+        this.previousBass = 0;
+        this.bassPeak = false;
+        this.setQuality(quality);
+      }
+      setQuality(quality) {
+        this.node.fftSize = quality === 'ultra' ? 2048 : 1024;
+        this.spectrum = new Uint8Array(this.node.frequencyBinCount);
+      }
+      analyze(sensitivity) {
+        this.node.getByteFrequencyData(this.spectrum);
+        const hzPerBin = this.context.sampleRate / this.node.fftSize;
+        let bass = 0, mid = 0, treble = 0, bassCount = 0, midCount = 0, trebleCount = 0;
+        for (let i = 0; i < this.spectrum.length; i++) {
+          const hz = i * hzPerBin, value = this.spectrum[i] / 255;
+          if (hz >= 20 && hz < 250) { bass += value; bassCount++; }
+          else if (hz < 2000) { mid += value; midCount++; }
+          else if (hz <= 16000) { treble += value; trebleCount++; }
+        }
+        const rawBass = bassCount ? bass / bassCount : 0;
+        const responsiveBass = Math.min(1, rawBass * sensitivity);
+        this.bassPeak = responsiveBass > 0.22 && responsiveBass - this.previousBass > 0.035;
+        this.previousBass = responsiveBass;
+        const rawMid = midCount ? mid / midCount : 0;
+        const rawTreble = trebleCount ? treble / trebleCount : 0;
+        this.bands[0] += (responsiveBass - this.bands[0]) * 0.28;
+        this.bands[1] += (Math.min(1, rawMid * sensitivity) - this.bands[1]) * 0.28;
+        this.bands[2] += (Math.min(1, rawTreble * sensitivity) - this.bands[2]) * 0.28;
+        return this.bands;
+      }
+      dispose() { this.source.disconnect(); this.node.disconnect(); }
+    }
+
+    class AudioCaptureService {
+      async start(source, quality, onEnded) {
+        this.stop();
+        if (!navigator.mediaDevices) throw new Error('Audio capture is not supported in this browser.');
+        let stream;
+        if (source === 'screen') {
+          if (!navigator.mediaDevices.getDisplayMedia) throw new Error('Tab/screen audio capture is unavailable.');
+          stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        } else {
+          if (!navigator.mediaDevices.getUserMedia) throw new Error('Microphone capture is unavailable.');
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+        const audioTrack = stream.getAudioTracks()[0];
+        if (!audioTrack) {
+          stream.getTracks().forEach(track => track.stop());
+          throw new Error('No audio track. Select tab/system audio when sharing, or choose microphone.');
+        }
+        // Display capture requires video; stop its video track immediately.
+        stream.getVideoTracks().forEach(track => track.stop());
+        this.stream = stream;
+        try {
+          this.context = new AudioContext();
+          await this.context.resume();
+          this.analyzer = new AudioAnalyzer(this.context, stream, quality);
+          audioTrack.onended = () => { this.stop(); onEnded(); };
+          return this.analyzer;
+        } catch (error) {
+          this.stop();
+          throw error;
+        }
+      }
+      stop() {
+        if (this.stream) {
+          this.stream.getTracks().forEach(track => { track.onended = null; track.stop(); });
+          this.stream = null;
+        }
+        this.analyzer?.dispose();
+        this.analyzer = null;
+        if (this.context && this.context.state !== 'closed') this.context.close();
+        this.context = null;
+      }
+    }
+
+    class VisualizerRenderer {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d', { alpha: true });
+        this.rings = new Float32Array(8);
+        this.ringIndex = 0;
+        this.resize('720');
+      }
+      resize(resolution) {
+        const rect = this.canvas.getBoundingClientRect();
+        const maxDimension = resolution === '1080' ? 1920 : 1280;
+        const scale = Math.min(devicePixelRatio || 1, maxDimension / Math.max(rect.width, rect.height));
+        this.canvas.width = Math.max(1, Math.round(rect.width * scale));
+        this.canvas.height = Math.max(1, Math.round(rect.height * scale));
+        this.ctx.setTransform(this.canvas.width / Math.max(1, rect.width), 0, 0,
+          this.canvas.height / Math.max(1, rect.height), 0, 0);
+        this.width = rect.width;
+        this.height = rect.height;
+        this.gradient = this.ctx.createLinearGradient(0, 0, rect.width, rect.height);
+        this.gradient.addColorStop(0, '#10251f');
+        this.gradient.addColorStop(0.5, '#141923');
+        this.gradient.addColorStop(1, '#21172b');
+      }
+      draw(analyzer, settings) {
+        const ctx = this.ctx, w = this.width, h = this.height;
+        if (!w || !h) return;
+        const bands = analyzer ? analyzer.analyze(settings.sensitivity) : null;
+        const bass = bands ? bands[0] : 0, mid = bands ? bands[1] : 0, treble = bands ? bands[2] : 0;
+        const idlePhase = performance.now() / 1000;
+        const showSpectrum = settings.effect === 'spectrum' || settings.effect === 'full';
+        const showGrid = settings.effect === 'grid' || settings.effect === 'full';
+        const showPulse = settings.effect === 'pulse' || settings.effect === 'full';
+        ctx.clearRect(0, 0, w, h);
+        const ambientMotion = (Math.sin(idlePhase * 0.8) + 1) * 0.045;
+        ctx.globalAlpha = settings.opacity * (0.28 + ambientMotion + mid * 0.3);
+        ctx.fillStyle = this.gradient;
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalAlpha = 1;
+
+        // Keep a visible idle spectrum; use measured bins only after audio permission.
+        const eco = settings.quality === 'eco';
+        if (showSpectrum) {
+          const count = eco ? 28 : 64;
+          const gap = 2, barWidth = Math.max(1, (w - gap * (count - 1)) / count);
+          for (let i = 0; i < count; i++) {
+            const idleLevel = 0.06 + (0.5 + 0.5 * Math.sin(idlePhase * (1.2 + i * 0.01) + i * 0.53)) * 0.13;
+            const spectrumValue = analyzer
+              ? analyzer.spectrum[Math.min(analyzer.spectrum.length - 1, Math.floor((i + 1) / count * analyzer.spectrum.length))] / 255
+              : idleLevel;
+            const value = spectrumValue * settings.sensitivity * settings.intensity;
+            const barHeight = 4 + value * h * (eco ? 0.11 : 0.14);
+            ctx.fillStyle = i % 3 === 0 ? '#67e8b3' : i % 3 === 1 ? '#60a5fa' : '#c084fc';
+            ctx.globalAlpha = analyzer ? 0.2 + value * 0.42 + treble * 0.12 : 0.42 + value * 0.32;
+            const x = i * (barWidth + gap);
+            ctx.fillRect(x, 0, barWidth, barHeight);
+            ctx.fillRect(x, h - barHeight, barWidth, barHeight);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        if (showGrid) {
+          ctx.strokeStyle = `rgba(103,232,179,${0.04 + bass * 0.07})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let row = 0; row < 4; row++) {
+            const y = h * (0.78 + row * 0.07 + bass * 0.012);
+            ctx.moveTo(0, y); ctx.lineTo(w, y);
+          }
+          const gridLines = eco ? 8 : 14;
+          for (let line = 0; line <= gridLines; line++) {
+            const x = w * line / gridLines;
+            ctx.moveTo(w / 2 + (x - w / 2) * 0.16, h * 0.75);
+            ctx.lineTo(x, h);
+          }
+          ctx.stroke();
+        }
+
+        if (showPulse) {
+          if (analyzer?.bassPeak) this.rings[this.ringIndex++ % this.rings.length] = 1;
+          ctx.strokeStyle = '#67e8b3';
+          for (let i = 0; i < this.rings.length; i++) {
+            const life = this.rings[i];
+            if (life <= 0) continue;
+            ctx.globalAlpha = life * (eco ? 0.12 : 0.2) * settings.intensity;
+            ctx.beginPath();
+            ctx.arc(w / 2, h / 2, 8 + (1 - life) * Math.min(w, h) * 0.28, 0, Math.PI * 2);
+            ctx.stroke();
+            this.rings[i] = Math.max(0, life - (eco ? 0.035 : 0.02));
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    class AudioVisualizer {
+      constructor(canvas) {
+        this.settings = new VisualizerSettings();
+        this.renderer = new VisualizerRenderer(canvas);
+        this.renderer.resize(this.settings.values.resolution);
+        this.capture = new AudioCaptureService();
+        this.analyzer = null;
+        this.frameId = 0;
+        this.lastFrame = 0;
+        this.fpsWindowStart = 0;
+        this.fpsFrames = 0;
+        this.actualFps = 0;
+        this.running = this.settings.values.enabled;
+        this.loop = this.loop.bind(this);
+        if (window.ResizeObserver) new ResizeObserver(() => this.renderer.resize(this.settings.values.resolution)).observe(canvas);
+        else addEventListener('resize', () => this.renderer.resize(this.settings.values.resolution));
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) this.stopLoop();
+          else this.startLoop();
+        });
+        addEventListener('pagehide', () => this.destroy(), { once: true });
+        this.startLoop();
+      }
+      startLoop() {
+        if (this.running && !document.hidden && !this.frameId) this.frameId = requestAnimationFrame(this.loop);
+      }
+      stopLoop() {
+        if (this.frameId) cancelAnimationFrame(this.frameId);
+        this.frameId = 0;
+      }
+      loop(now) {
+        this.frameId = 0;
+        if (!this.running || document.hidden) return;
+        const interval = 1000 / this.settings.values.fps;
+        if (now - this.lastFrame >= interval) {
+          this.lastFrame = now;
+          this.renderer.draw(this.analyzer, this.settings.values);
+          this.fpsFrames++;
+          if (!this.fpsWindowStart) this.fpsWindowStart = now;
+          if (now - this.fpsWindowStart >= 1000) {
+            this.actualFps = Math.round(this.fpsFrames * 1000 / (now - this.fpsWindowStart));
+            this.fpsFrames = 0;
+            this.fpsWindowStart = now;
+            refreshVisualizerStatus();
+          }
+        }
+        this.frameId = requestAnimationFrame(this.loop);
+      }
+      async startAudio() {
+        this.analyzer = await this.capture.start(this.settings.values.source, this.settings.values.quality, () => {
+          this.analyzer = null;
+          refreshVisualizerStatus();
+        });
+        refreshVisualizerStatus();
+      }
+      stopAudio() { this.capture.stop(); this.analyzer = null; refreshVisualizerStatus(); }
+      set(name, value) {
+        this.settings.set(name, value);
+        if (name === 'enabled') {
+          this.running = value;
+          if (value) this.startLoop();
+          else {
+            this.stopLoop(); this.stopAudio();
+            this.renderer.ctx.clearRect(0, 0, this.renderer.width, this.renderer.height);
+          }
+        }
+        if (name === 'resolution') this.renderer.resize(value);
+        if (name === 'quality' && this.analyzer) this.analyzer.setQuality(value);
+        refreshVisualizerStatus();
+      }
+      destroy() { this.stopLoop(); this.capture.stop(); this.analyzer = null; }
+    }
+
+    const visualizer = new AudioVisualizer(document.getElementById('visualizer'));
+    const viz = id => document.getElementById(id);
+    const vizSettings = visualizer.settings.values;
+    viz('vizEnabled').checked = vizSettings.enabled;
+    viz('vizIntensity').value = vizSettings.intensity;
+    viz('vizSensitivity').value = vizSettings.sensitivity;
+    viz('vizOpacity').value = vizSettings.opacity;
+    viz('vizResolution').value = vizSettings.resolution;
+    viz('vizFps').value = String(vizSettings.fps);
+    function refreshVisualizerStatus(message) {
+      const current = visualizer.settings.values;
+      const sourceName = visualizer.analyzer ? (current.source === 'screen' ? 'Tab/screen audio' : 'Microphone') : 'No audio';
+      viz('visualizerStatus').textContent = message || `${current.quality.toUpperCase()} · ${current.resolution}p · ${current.fps} FPS target (actual ${visualizer.actualFps || '—'}) · ${sourceName}`;
+      viz('audioStop').disabled = !visualizer.analyzer;
+    }
+    function selectQuality(quality) {
+      viz('qualityEco').classList.toggle('active', quality === 'eco');
+      viz('qualityUltra').classList.toggle('active', quality === 'ultra');
+      viz('qualityEco').setAttribute('aria-pressed', String(quality === 'eco'));
+      viz('qualityUltra').setAttribute('aria-pressed', String(quality === 'ultra'));
+    }
+    const effectButtons = {
+      spectrum: viz('effectSpectrum'),
+      pulse: viz('effectPulse'),
+      grid: viz('effectGrid'),
+      full: viz('effectFull')
+    };
+    function selectEffect(effect) {
+      visualizer.set('effect', effect);
+      Object.entries(effectButtons).forEach(([name, button]) => {
+        const selected = name === effect;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+    }
+    function selectAudioSource(source) {
+      if (visualizer.settings.values.source !== source && visualizer.analyzer) visualizer.stopAudio();
+      visualizer.set('source', source);
+      viz('audioScreen').classList.toggle('active', source === 'screen');
+      viz('audioMic').classList.toggle('active', source === 'mic');
+      viz('audioScreen').setAttribute('aria-pressed', String(source === 'screen'));
+      viz('audioMic').setAttribute('aria-pressed', String(source === 'mic'));
+    }
+    selectQuality(vizSettings.quality);
+    selectEffect(vizSettings.effect);
+    selectAudioSource(vizSettings.source);
+    Object.entries(effectButtons).forEach(([effect, button]) => {
+      button.addEventListener('click', () => selectEffect(effect));
+    });
+    viz('vizEnabled').addEventListener('change', e => visualizer.set('enabled', e.target.checked));
+    viz('qualityEco').addEventListener('click', () => {
+      visualizer.set('quality', 'eco'); visualizer.set('resolution', '720'); visualizer.set('fps', 30);
+      viz('vizResolution').value = '720'; viz('vizFps').value = '30'; selectQuality('eco');
+    });
+    viz('qualityUltra').addEventListener('click', () => {
+      visualizer.set('quality', 'ultra'); visualizer.set('resolution', '1080'); visualizer.set('fps', 144);
+      viz('vizResolution').value = '1080'; viz('vizFps').value = '144'; selectQuality('ultra');
+    });
+    viz('audioScreen').addEventListener('click', () => selectAudioSource('screen'));
+    viz('audioMic').addEventListener('click', () => selectAudioSource('mic'));
+    viz('audioStart').addEventListener('click', async () => {
+      try { await visualizer.startAudio(); }
+      catch (error) { refreshVisualizerStatus(error.message || 'Audio capture failed.'); }
+    });
+    viz('audioStop').addEventListener('click', () => visualizer.stopAudio());
+    viz('vizIntensity').addEventListener('input', e => visualizer.set('intensity', Number(e.target.value)));
+    viz('vizSensitivity').addEventListener('input', e => visualizer.set('sensitivity', Number(e.target.value)));
+    viz('vizOpacity').addEventListener('input', e => visualizer.set('opacity', Number(e.target.value)));
+    viz('vizResolution').addEventListener('change', e => visualizer.set('resolution', e.target.value));
+    viz('vizFps').addEventListener('change', e => visualizer.set('fps', Number(e.target.value)));
+    refreshVisualizerStatus();
   </script>
 </body>
 </html>

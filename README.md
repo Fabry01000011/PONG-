@@ -37,4 +37,6 @@ Los récords se guardan localmente en el navegador mediante `localStorage`.
 
 ## Publicar con GitHub Pages
 
-Sube los archivos del proyecto a un repositorio de GitHub y activa **Settings → Pages** para la rama y carpeta donde estén. El juego se puede abrir desde `PONG.html` en la URL publicada.
+El workflow de GitHub Actions publica automáticamente el juego en GitHub Pages al subir cambios a `main`. La página principal se genera desde `PONG.html`.
+
+https://fabry01000011.github.io/PONG-/
