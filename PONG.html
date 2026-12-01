@@ -831,8 +831,8 @@
         this.source = context.createMediaStreamSource(stream);
         this.source.connect(this.node); // Deliberately not connected to speakers.
         this.bands = new Float32Array(3);
-        this.previousBass = 0;
-        this.bassPeak = false;
+        this.previousLevels = new Float32Array(3);
+        this.soundPeak = false;
         this.setQuality(quality);
       }
       setQuality(quality) {
@@ -850,14 +850,20 @@
           else if (hz <= 16000) { treble += value; trebleCount++; }
         }
         const rawBass = bassCount ? bass / bassCount : 0;
-        const responsiveBass = Math.min(1, rawBass * sensitivity);
-        this.bassPeak = responsiveBass > 0.16 && responsiveBass - this.previousBass > 0.02;
-        this.previousBass = responsiveBass;
         const rawMid = midCount ? mid / midCount : 0;
         const rawTreble = trebleCount ? treble / trebleCount : 0;
-        this.bands[0] += (responsiveBass - this.bands[0]) * 0.28;
-        this.bands[1] += (Math.min(1, rawMid * sensitivity) - this.bands[1]) * 0.28;
-        this.bands[2] += (Math.min(1, rawTreble * sensitivity) - this.bands[2]) * 0.28;
+        const levels = [
+          Math.min(1, rawBass * sensitivity),
+          Math.min(1, rawMid * sensitivity),
+          Math.min(1, rawTreble * sensitivity)
+        ];
+        let levelRise = 0;
+        for (let i = 0; i < levels.length; i++) {
+          levelRise += Math.max(0, levels[i] - this.previousLevels[i]);
+          this.previousLevels[i] = levels[i];
+          this.bands[i] += (levels[i] - this.bands[i]) * 0.28;
+        }
+        this.soundPeak = Math.max(...levels) > 0.08 && levelRise > 0.025;
         return this.bands;
       }
       dispose() { this.source.disconnect(); this.node.disconnect(); }
@@ -992,17 +998,25 @@
         }
 
         if (showPulse) {
-          if (analyzer?.bassPeak) this.rings[this.ringIndex++ % this.rings.length] = 1;
-          ctx.strokeStyle = '#67e8b3';
+          if (analyzer?.soundPeak) this.rings[this.ringIndex++ % this.rings.length] = 1;
           for (let i = 0; i < this.rings.length; i++) {
             const life = this.rings[i];
             if (life <= 0) continue;
-            ctx.globalAlpha = settings.opacity * life * (eco ? 0.55 : 0.65) * settings.intensity;
+            const progress = 1 - life;
+            const red = Math.round(45 + progress * 123);
+            const green = Math.round(212 - progress * 127);
+            const blue = Math.round(191 + progress * 56);
+            ctx.strokeStyle = `rgb(${red},${green},${blue})`;
+            ctx.globalAlpha = Math.min(1, settings.opacity * 2.5) * life * settings.intensity;
+            ctx.lineWidth = eco ? 3 : 4;
+            ctx.shadowBlur = eco ? 14 : 22;
+            ctx.shadowColor = ctx.strokeStyle;
             ctx.beginPath();
             ctx.arc((1 - life) * w, h / 2, 8 + (1 - life) * h * 0.18, 0, Math.PI * 2);
             ctx.stroke();
             this.rings[i] = Math.max(0, life - (eco ? 0.035 : 0.02));
           }
+          ctx.shadowBlur = 0;
         }
         ctx.globalAlpha = 1;
       }
