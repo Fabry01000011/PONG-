@@ -27,6 +27,8 @@ Las partidas son al mejor de 5 o al mejor de 7 juegos. Cada juego se disputa a 5
 
 En Settings puedes cambiar el modo, el formato de partida, la dificultad, la velocidad y el tamaño de la pelota.
 
+En Settings también puedes reproducir la playlist integrada de YouTube Music. Para que el visualizador analice su sonido, inicia la captura de audio y comparte el audio de esta pestaña.
+
 Cada punto concedido añade un segmento a la carga del jugador, hasta seis. Cada power-up consume dos segmentos:
 
 - P1: `Z` / `1` BIG, `X` / `2` SLOW, `C` / `3` MINI.

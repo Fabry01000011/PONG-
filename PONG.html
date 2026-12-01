@@ -153,6 +153,9 @@
     #visualizerSettings select { max-width: 125px; padding: 6px; border: 1px solid #343943; border-radius: 5px; background: #101216; color: #f3f4f6; }
     #visualizerSettings button { margin: 4px 4px 0 0; }
     #visualizerStatus { min-height: 1.2em; margin: 7px 0 0; color: #a8f3d4; font-size: .68rem; }
+    .musicPlayer { width: 100%; margin: 8px 0; overflow: hidden; border: 1px solid #303640; border-radius: 6px; background: #101216; }
+    .musicPlayer iframe { display: block; width: 100%; height: 200px; border: 0; }
+    .musicLink { display: inline-block; margin-top: 2px; color: #a8f3d4; font-size: .68rem; }
     @media (orientation: portrait) {
       main .arena { width: 100%; height: 100%; min-height: 0; flex: 1; aspect-ratio: auto; border-radius: 0; }
       main .arena canvas { width: 100%; height: 100%; min-height: 0; flex: none; border: 0; border-radius: 0; }
@@ -226,6 +229,16 @@
     </section>
     <section class="panelSection" id="visualizerSettings" aria-labelledby="visualizerHeading">
       <h3 class="sectionHeading" id="visualizerHeading"><span class="sectionIcon" aria-hidden="true">✦</span>Audio visualizer</h3>
+      <div class="musicPlayer">
+        <iframe
+          src="https://www.youtube.com/embed/videoseries?list=PLK4govusmcewBf08ChwmXdi9lk34RfMe_&amp;playsinline=1&amp;rel=0"
+          title="YouTube Music playlist player"
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen></iframe>
+      </div>
+      <a class="musicLink" href="https://music.youtube.com/playlist?list=PLK4govusmcewBf08ChwmXdi9lk34RfMe_" target="_blank" rel="noopener noreferrer">Open playlist in YouTube Music</a>
       <label><span>Visualizer</span><input id="vizEnabled" type="checkbox" checked></label>
       <div class="options" aria-label="Graphics quality">
         <button id="qualityEco" type="button" class="active" aria-pressed="true">ECO</button>
