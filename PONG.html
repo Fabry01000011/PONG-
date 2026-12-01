@@ -916,8 +916,10 @@
       constructor(canvas) {
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d', { alpha: true });
-        this.rings = new Float32Array(8);
-        this.ringIndex = 0;
+        this.pulseColor = 0;
+        this.pulseColorTarget = 0;
+        this.pulseLevel = 0;
+        this.lastDrawTime = performance.now();
         this.resize('720');
       }
       resize(resolution) {
@@ -938,9 +940,12 @@
       draw(analyzer, settings) {
         const ctx = this.ctx, w = this.width, h = this.height;
         if (!w || !h) return;
+        const now = performance.now();
+        const delta = Math.min(100, now - this.lastDrawTime);
+        this.lastDrawTime = now;
         const bands = analyzer ? analyzer.analyze(settings.sensitivity) : null;
         const bass = bands ? bands[0] : 0, mid = bands ? bands[1] : 0, treble = bands ? bands[2] : 0;
-        const idlePhase = performance.now() / 1000;
+        const idlePhase = now / 1000;
         const showSpectrum = settings.effect === 'spectrum' || settings.effect === 'full';
         const showGrid = settings.effect === 'grid' || settings.effect === 'full';
         const showPulse = settings.effect === 'pulse' || settings.effect === 'full';
@@ -950,6 +955,29 @@
         ctx.fillStyle = this.gradient;
         ctx.fillRect(0, 0, w, h);
         ctx.globalAlpha = 1;
+
+        if (showPulse && analyzer?.soundPeak) {
+          this.pulseColorTarget = this.pulseColorTarget === 0 ? 1 : 0;
+        }
+        this.pulseLevel = Math.max(
+          this.pulseLevel * Math.exp(-delta / 360),
+          analyzer ? Math.max(bass, mid, treble) * 0.65 : 0,
+          showPulse && analyzer?.soundPeak ? 1 : 0
+        );
+        if (showPulse && analyzer) {
+          this.pulseColor += (this.pulseColorTarget - this.pulseColor) * (1 - Math.exp(-delta / 180));
+          const red = Math.round(45 + this.pulseColor * 123);
+          const green = Math.round(212 - this.pulseColor * 127);
+          const blue = Math.round(191 + this.pulseColor * 56);
+          const glow = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * 0.72);
+          glow.addColorStop(0, `rgba(${red},${green},${blue},${0.04 + this.pulseLevel * 0.45})`);
+          glow.addColorStop(0.55, `rgba(${red},${green},${blue},${0.02 + this.pulseLevel * 0.2})`);
+          glow.addColorStop(1, `rgba(${red},${green},${blue},0)`);
+          ctx.globalAlpha = Math.min(1, settings.opacity * 2.5);
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, w, h);
+          ctx.globalAlpha = 1;
+        }
 
         // Keep a visible idle spectrum; use measured bins only after audio permission.
         const eco = settings.quality === 'eco';
@@ -997,27 +1025,6 @@
           ctx.globalAlpha = 1;
         }
 
-        if (showPulse) {
-          if (analyzer?.soundPeak) this.rings[this.ringIndex++ % this.rings.length] = 1;
-          for (let i = 0; i < this.rings.length; i++) {
-            const life = this.rings[i];
-            if (life <= 0) continue;
-            const progress = 1 - life;
-            const red = Math.round(45 + progress * 123);
-            const green = Math.round(212 - progress * 127);
-            const blue = Math.round(191 + progress * 56);
-            ctx.strokeStyle = `rgb(${red},${green},${blue})`;
-            ctx.globalAlpha = Math.min(1, settings.opacity * 2.5) * life * settings.intensity;
-            ctx.lineWidth = eco ? 3 : 4;
-            ctx.shadowBlur = eco ? 14 : 22;
-            ctx.shadowColor = ctx.strokeStyle;
-            ctx.beginPath();
-            ctx.arc((1 - life) * w, h / 2, 8 + (1 - life) * h * 0.18, 0, Math.PI * 2);
-            ctx.stroke();
-            this.rings[i] = Math.max(0, life - (eco ? 0.035 : 0.02));
-          }
-          ctx.shadowBlur = 0;
-        }
         ctx.globalAlpha = 1;
       }
     }
