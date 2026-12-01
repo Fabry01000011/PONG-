@@ -239,7 +239,6 @@
         <button id="effectSpectrum" type="button" aria-pressed="false">Spectrum</button>
         <button id="effectPulse" type="button" aria-pressed="false">Pulse</button>
         <button id="effectGrid" type="button" aria-pressed="false">Grid</button>
-        <button id="effectFull" type="button" class="active" aria-pressed="true">Full</button>
       </div>
       <button id="audioStart" type="button">Start audio</button>
       <button id="audioStop" type="button" disabled>Stop audio</button>
@@ -797,18 +796,18 @@
 
     class VisualizerSettings {
       constructor() {
-        const defaults = { enabled: true, quality: 'eco', source: 'screen', effect: 'full', intensity: 1, sensitivity: 1.6, opacity: 0.25, resolution: '720', fps: 30 };
+        const defaults = { enabled: true, quality: 'eco', source: 'screen', effect: 'pulse', intensity: 1, sensitivity: 1.6, opacity: 0.25, resolution: '720', fps: 30 };
         try {
           const saved = JSON.parse(localStorage.getItem('pong-visualizer-settings') || '{}');
           this.values = { ...defaults, ...saved };
           if (Number(saved.opacity) === 0.45) this.values.opacity = defaults.opacity;
+          if (saved.effect === 'full') this.values.effect = 'pulse';
         }
         catch { this.values = { ...defaults }; }
         this.values.enabled = this.values.enabled !== false;
         if (!['eco', 'ultra'].includes(this.values.quality)) this.values.quality = 'eco';
         if (!['screen', 'mic'].includes(this.values.source)) this.values.source = 'screen';
-        if (!['spectrum', 'pulse', 'grid', 'full'].includes(this.values.effect)) this.values.effect = 'full';
-        if (!['spectrum', 'pulse', 'grid', 'full'].includes(this.values.effect)) this.values.effect = 'full';
+        if (!['spectrum', 'pulse', 'grid'].includes(this.values.effect)) this.values.effect = 'pulse';
         if (!['720', '1080'].includes(String(this.values.resolution))) this.values.resolution = '720';
         this.values.resolution = String(this.values.resolution);
         if (![30, 60, 120, 144].includes(Number(this.values.fps))) this.values.fps = this.values.quality === 'ultra' ? 144 : 30;
@@ -946,9 +945,9 @@
         const bands = analyzer ? analyzer.analyze(settings.sensitivity) : null;
         const bass = bands ? bands[0] : 0, mid = bands ? bands[1] : 0, treble = bands ? bands[2] : 0;
         const idlePhase = now / 1000;
-        const showSpectrum = settings.effect === 'spectrum' || settings.effect === 'full';
-        const showGrid = settings.effect === 'grid' || settings.effect === 'full';
-        const showPulse = settings.effect === 'pulse' || settings.effect === 'full';
+        const showSpectrum = settings.effect === 'spectrum';
+        const showGrid = settings.effect === 'grid';
+        const showPulse = settings.effect === 'pulse';
         ctx.clearRect(0, 0, w, h);
         const ambientMotion = (Math.sin(idlePhase * 0.8) + 1) * 0.045;
         ctx.globalAlpha = settings.opacity * (0.28 + ambientMotion + mid * 0.3);
@@ -1126,8 +1125,7 @@
     const effectButtons = {
       spectrum: viz('effectSpectrum'),
       pulse: viz('effectPulse'),
-      grid: viz('effectGrid'),
-      full: viz('effectFull')
+      grid: viz('effectGrid')
     };
     function selectEffect(effect) {
       visualizer.set('effect', effect);
