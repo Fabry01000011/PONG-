@@ -12,9 +12,9 @@
     canvas { display: block; width: 100%; aspect-ratio: 2 / 1; border: 1px solid #343943; border-radius: 8px; background: #171a20; touch-action: none; }
     p { color: #9da3ae; font-size: .85rem; }
     body.fullscreen main { width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; }
-    body.fullscreen h1 { margin: 8px 0; }
+    body.fullscreen h1 { display: none; }
     body.fullscreen canvas { width: 100vw; height: auto; min-height: 0; flex: 1; aspect-ratio: auto; border: 0; border-radius: 0; }
-    @media (orientation: portrait) {
+    @media (orientation: portrait) and (max-width: 767px) {
       body { display: block; min-height: 100dvh; overflow: hidden; }
       main, body.fullscreen main {
         position: fixed; top: 50%; left: 50%; width: 100dvh; height: 100vw;
@@ -29,9 +29,11 @@
       #controlsToggle { right: 12px; bottom: 12px; }
       #controlsPanel { right: 12px; bottom: 62px; max-height: min(75dvh, 620px); overflow-y: auto; }
     }
-    #controlsToggle, #controlsPanel button { border: 1px solid #343943; border-radius: 6px; background: #171a20; color: #f3f4f6; padding: 8px 12px; cursor: pointer; }
+    #controlsToggle, #controlsPanel button, .gameModeOverlay button { border: 1px solid #343943; border-radius: 6px; background: #171a20; color: #f3f4f6; padding: 8px 12px; cursor: pointer; }
     #controlsToggle { position: fixed; right: 18px; bottom: 18px; z-index: 5; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px #0006; }
-    .toggleIcon { color: #67e8b3; font-size: 1rem; }
+    .toggleIcon { display: flex; flex: 0 0 18px; flex-direction: column; justify-content: space-between; width: 18px; height: 14px; color: #67e8b3; }
+    .toggleIcon span { display: block; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: transform .2s ease, opacity .2s ease; }
+    .toggleLabel { font-size: .68rem; font-weight: 700; letter-spacing: .08em; }
     #controlsPanel { position: fixed; right: 18px; bottom: 68px; z-index: 5; width: min(420px, calc(100vw - 36px)); max-height: min(86dvh, 760px); overflow-y: auto; padding: 16px; border: 1px solid #343943; border-radius: 8px; background: #171a20; text-align: left; box-shadow: 0 16px 48px #000a; }
     #controlsPanel[hidden] { display: none; }
     .panelHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
@@ -55,10 +57,17 @@
     .settingsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
     .settingBlock { min-width: 0; }
     .powerGuide { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: center; gap: 5px; margin-top: 7px; }
+    .strongPowerGuide { grid-template-columns: 48px 1fr 1.4fr; }
     .playerTag { color: #67e8b3; font-size: .67rem; font-weight: 700; }
     .powerChip { display: flex; justify-content: center; align-items: center; gap: 4px; min-width: 0; padding: 5px 3px; border: 1px solid #303640; border-radius: 4px; background: #101216; color: #c8ced7; font-size: .62rem; }
     .powerChip b { color: #f3f4f6; font-size: .65rem; }
     .panelNote { margin: 8px 0 0; color: #7f8996; font-size: .67rem; line-height: 1.4; }
+    .rankingList { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .rankingItem { padding: 8px; border: 1px solid #303640; border-radius: 5px; background: #101216; }
+    .rankingResultRow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .rankingResultRow strong { color: #dce1e8; font-size: .7rem; }
+    .rankingScore { color: #a8f3d4; font-size: .72rem; font-weight: 700; text-align: right; }
+    .rankingConfig, .rankingDate { display: block; margin-top: 3px; color: #89929f; font-size: .62rem; line-height: 1.35; }
     .statusCard { display: grid; gap: 5px; margin-top: 12px; padding: 9px 10px; border-left: 2px solid #67e8b3; border-radius: 3px; background: #101816; }
     #powerStatus, #recordStatus { margin: 0 !important; color: #a8f3d4 !important; font-size: .7rem !important; }
     #recordStatus { color: #9da3ae !important; }
@@ -72,13 +81,16 @@
     }
     #controlsToggle {
       left: 50%; right: auto; bottom: max(14px, env(safe-area-inset-bottom));
-      width: 48px; height: 48px; padding: 0; justify-content: center;
-      border-radius: 50%; transform: translateX(-50%);
+      width: auto; min-width: 100px; height: 44px; padding: 0 14px; justify-content: center;
+      border-radius: 22px; transform: translateX(-50%);
       transition: background-color .2s ease, border-color .2s ease;
     }
     #controlsToggle:hover { border-color: #67e8b3; background: #202a28; }
-    #controlsToggle .toggleIcon { display: block; font-size: 1.3rem; transition: transform .24s ease; }
-    #controlsToggle[aria-expanded="true"] .toggleIcon { transform: rotate(45deg); }
+    #controlsToggle .toggleIcon span:first-child { transform-origin: center; }
+    #controlsToggle .toggleIcon span:last-child { transform-origin: center; }
+    #controlsToggle[aria-expanded="true"] .toggleIcon span:first-child { transform: translateY(6px) rotate(45deg); }
+    #controlsToggle[aria-expanded="true"] .toggleIcon span:nth-child(2) { opacity: 0; }
+    #controlsToggle[aria-expanded="true"] .toggleIcon span:last-child { transform: translateY(-6px) rotate(-45deg); }
     #controlsPanel {
       left: 50%; right: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 60px);
       transform: translateX(-50%); transform-origin: bottom center;
@@ -93,7 +105,7 @@
       from { opacity: 1; transform: translate(-50%, 0) scale(1); }
       to { opacity: 0; transform: translate(-50%, 8px) scale(.97); }
     }
-    @media (orientation: portrait) {
+    @media (orientation: portrait) and (max-width: 767px) {
       #controlsToggle {
         left: auto; right: max(10px, env(safe-area-inset-right)); top: 50%; bottom: auto;
         transform: translateY(-50%);
@@ -115,7 +127,7 @@
       to { opacity: 0; transform: translate(8px, -50%) scale(.97); }
     }
     @media (prefers-reduced-motion: reduce) {
-      #controlsToggle, #controlsToggle .toggleIcon { transition-duration: .01ms; }
+      #controlsToggle, #controlsToggle .toggleIcon span { transition-duration: .01ms; }
       #controlsPanel:not([hidden]):not(.is-closing), #controlsPanel.is-closing { animation-duration: .01ms; }
     }
     .creditFooter {
@@ -131,6 +143,22 @@
     .linkedinMark { display: grid; width: 14px; height: 14px; place-items: center; border: 1px solid currentColor; border-radius: 2px; font: 700 9px/1 system-ui, sans-serif; }
     .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .panelCredits { display: none; }
+    .settingsGroup { margin-top: 9px; overflow: hidden; border: 1px solid #303640; border-radius: 6px; background: #13161b; }
+    .settingsGroup > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 11px; color: #dce1e8; font-size: .78rem; font-weight: 700; cursor: pointer; list-style: none; }
+    .settingsGroup > summary::-webkit-details-marker { display: none; }
+    .settingsGroup > summary::after { content: '⌄'; color: #67e8b3; font-size: 1rem; transition: transform .18s ease; }
+    .settingsGroup[open] > summary::after { transform: rotate(180deg); }
+    .settingsGroupContent { padding: 0 10px 10px; }
+    .settingsGroupContent > .panelSection { margin-top: 10px; padding-top: 10px; }
+    .settingsGroupContent > .panelSection:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+    .gameModeOverlay { position: absolute; z-index: 3; top: 50%; left: 50%; width: min(440px, calc(100% - 24px)); padding: 16px; transform: translate(-50%, -50%); border: 1px solid #596272; border-radius: 10px; background: #101216eF; box-shadow: 0 18px 48px #000b; text-align: center; }
+    .gameModeOverlay[hidden] { display: none; }
+    .gameModeOverlay h2 { margin: 0 0 5px; font-size: 1.15rem; }
+    .gameModeOverlay p { margin: 0 0 12px; font-size: .76rem; }
+    .gameModeOverlay .options { margin-top: 8px; }
+    .gameModeOverlay .options button { font-size: .75rem; }
+    .gameModeOverlay .startGameButton { width: 100%; margin-top: 11px; border-color: #3d715e; background: #1d4738; color: #b7f7dc; font-weight: 700; }
+    .gameModeOverlay .startGameButton:hover { background: #285d49; }
     @media (max-width: 767px), (hover: none) and (pointer: coarse) {
       .creditFooter { display: none; }
       .panelCredits {
@@ -155,117 +183,178 @@
     #visualizerStatus { min-height: 1.2em; margin: 7px 0 0; color: #a8f3d4; font-size: .68rem; }
     .musicPlayer { width: 100%; margin: 8px 0; overflow: hidden; border: 1px solid #303640; border-radius: 6px; background: #101216; }
     .musicPlayer iframe { display: block; width: 100%; height: 200px; border: 0; }
+    .musicPlayer audio { display: block; width: 100%; }
+    .musicAlternative { margin-top: 10px; padding: 8px 10px; border: 1px solid #303640; border-radius: 6px; background: #101216; }
+    .musicAlternative > summary { color: #a8f3d4; font-size: .72rem; cursor: pointer; }
     .musicLink { display: inline-block; margin-top: 2px; color: #a8f3d4; font-size: .68rem; }
-    @media (orientation: portrait) {
+    @media (orientation: portrait) and (max-width: 767px) {
       main .arena { width: 100%; height: 100%; min-height: 0; flex: 1; aspect-ratio: auto; border-radius: 0; }
       main .arena canvas { width: 100%; height: 100%; min-height: 0; flex: none; border: 0; border-radius: 0; }
+    }
+    @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+      body:not(.fullscreen) { display: block; min-height: 100vh; overflow: hidden; }
+      body:not(.fullscreen) main {
+        display: flex; flex-direction: column; justify-content: center; align-items: stretch;
+        width: calc(100vw - clamp(300px, 26vw, 360px)); height: 100vh;
+        margin-left: clamp(300px, 26vw, 360px); padding: 18px 22px 18px 18px;
+      }
+      body:not(.fullscreen) main h1 { flex: 0 0 auto; }
+      body:not(.fullscreen) main .arena {
+        width: min(100%, calc((100vh - 80px) * 2)); min-height: 0; flex: 0 1 auto;
+        align-self: center; aspect-ratio: 2 / 1;
+      }
+      body:not(.fullscreen) #controlsToggle { display: none; }
+      body:not(.fullscreen) #controlsPanel {
+        display: block; position: fixed; left: 0; right: auto; top: 0; bottom: 0;
+        width: clamp(300px, 26vw, 360px); max-height: 100vh; padding: 18px;
+        border-radius: 0; transform: none; transform-origin: initial; animation: none;
+        box-shadow: 8px 0 28px #0006;
+      }
+      body:not(.fullscreen) #controlsPanel[hidden] { display: block; }
+      body:not(.fullscreen) #controlsPanel:not([hidden]):not(.is-closing) { animation: none; }
+      body:not(.fullscreen) #controlsPanel.is-closing { animation: none; pointer-events: auto; }
+      body:not(.fullscreen) #controlsPanel #controlsClose { display: none; }
     }
   </style>
 </head>
 <body>
   <main>
-    <h1>PONG</h1>
+    <h1>PONG 👍</h1>
     <div class="arena">
       <canvas id="visualizer" aria-hidden="true"></canvas>
       <canvas id="game" aria-label="Pong game"></canvas>
+      <section id="gameModeOverlay" class="gameModeOverlay" aria-labelledby="gameModeTitle">
+        <h2 id="gameModeTitle">Choose game mode</h2>
+        <p>Select how you want to play before starting.</p>
+        <div class="options" role="group" aria-label="Game mode">
+          <button id="modeSingle" type="button" class="active" aria-pressed="true">1 Player</button>
+          <button id="modeTwoPlayers" type="button" aria-pressed="false">2 Players</button>
+          <button id="modeTwoHands" type="button" aria-pressed="false">Two Hands</button>
+        </div>
+        <button id="startGame" class="startGameButton" type="button">Start game</button>
+      </section>
     </div>
   </main>
   <section id="controlsPanel" aria-labelledby="controlsTitle" hidden>
     <header class="panelHeader">
-      <div><p class="panelEyebrow">PONG / QUICK SETUP</p><h2 id="controlsTitle">Controls</h2></div>
-      <button id="controlsClose" type="button" aria-label="Close controls" title="Close">×</button>
+      <div><p class="panelEyebrow">PONG / MENU</p><h2 id="controlsTitle">MENU</h2></div>
+      <button id="controlsClose" type="button" aria-label="Close menu" title="Close">×</button>
     </header>
-    <div class="controlGrid" aria-label="Controls">
-      <div class="controlCard"><span class="controlIcon" aria-hidden="true">↕</span><div class="controlMeta"><span class="controlLabel">PLAYER 1</span><div class="keyRow"><kbd>W</kbd><kbd>S</kbd><span class="keyJoin">or drag</span></div></div></div>
-      <div class="controlCard"><span class="controlIcon" aria-hidden="true">↕</span><div class="controlMeta"><span class="controlLabel">PLAYER 2</span><div class="keyRow"><kbd>↑</kbd><kbd>↓</kbd><span class="keyJoin">or</span><kbd>I</kbd><kbd>K</kbd></div></div></div>
-      <div class="controlCard"><span class="controlIcon" aria-hidden="true">Ⅱ</span><div class="controlMeta"><span class="controlLabel">PAUSE</span><div class="keyRow"><kbd>SPACE</kbd></div></div></div>
-      <div class="controlCard"><span class="controlIcon" aria-hidden="true">↺</span><div class="controlMeta"><span class="controlLabel">RESTART</span><div class="keyRow"><kbd>R</kbd><span class="keyJoin">×2</span><span class="keyJoin">· Esc cancel</span></div></div></div>
-    </div>
-    <section class="panelSection" aria-labelledby="modeHeading">
-      <h3 class="sectionHeading" id="modeHeading"><span class="sectionIcon" aria-hidden="true">▮</span>Game mode</h3>
-      <div class="options" aria-label="Game mode">
-        <button id="modeSingle" type="button" class="active" aria-pressed="true">1 Player</button>
-        <button id="modeTwoPlayers" type="button" aria-pressed="false">2 Players</button>
-        <button id="modeTwoHands" type="button" aria-pressed="false">Two Hands</button>
-      </div>
-    </section>
-    <section class="panelSection" aria-label="Game settings">
-      <div class="settingsGrid">
-        <div class="settingBlock"><h3 class="sectionHeading"><span class="sectionIcon" aria-hidden="true">🏆</span>Match</h3>
-          <div class="options" aria-label="Match format">
-            <button id="bestOf5" type="button" class="active" aria-pressed="true">Best of 5</button>
-            <button id="bestOf7" type="button" aria-pressed="false">Best of 7</button>
+    <details class="settingsGroup">
+      <summary><span><span class="sectionIcon" aria-hidden="true">ⓘ</span> Info</span></summary>
+      <div class="settingsGroupContent">
+        <section class="panelSection" aria-label="Controls">
+          <div class="controlGrid">
+            <div class="controlCard"><span class="controlIcon" aria-hidden="true">↕</span><div class="controlMeta"><span class="controlLabel">PLAYER 1</span><div class="keyRow"><kbd>W</kbd><kbd>S</kbd><span class="keyJoin">or drag</span></div></div></div>
+            <div class="controlCard"><span class="controlIcon" aria-hidden="true">↕</span><div class="controlMeta"><span class="controlLabel">PLAYER 2</span><div class="keyRow"><kbd>↑</kbd><kbd>↓</kbd><span class="keyJoin">or</span><kbd>I</kbd><kbd>K</kbd></div></div></div>
+            <div class="controlCard"><span class="controlIcon" aria-hidden="true">Ⅱ</span><div class="controlMeta"><span class="controlLabel">PAUSE</span><div class="keyRow"><kbd>SPACE</kbd></div></div></div>
+            <div class="controlCard"><span class="controlIcon" aria-hidden="true">↺</span><div class="controlMeta"><span class="controlLabel">RESTART</span><div class="keyRow"><kbd>R</kbd><span class="keyJoin">×2</span></div></div></div>
+            <div class="controlCard"><span class="controlIcon" aria-hidden="true">⌘</span><div class="controlMeta"><span class="controlLabel">CHOOSE GAME MODE</span><div class="keyRow"><kbd>ESC</kbd><span class="keyJoin">open mode screen</span></div></div></div>
           </div>
-        </div>
-        <div class="settingBlock"><h3 class="sectionHeading"><span class="sectionIcon" aria-hidden="true">◉</span>Difficulty</h3>
-          <div class="options" aria-label="Difficulty">
-            <button id="difficultyEasy" type="button" aria-pressed="false">Easy</button>
-            <button id="difficultyMedium" type="button" class="active" aria-pressed="true">Med</button>
-            <button id="difficultyHard" type="button" aria-pressed="false">Hard</button>
+        </section>
+        <section class="panelSection" aria-labelledby="powerHeading">
+          <h3 class="sectionHeading" id="powerHeading"><span class="sectionIcon" aria-hidden="true">ϟ</span>Power-ups</h3>
+          <div class="powerGuide"><span class="playerTag">P1</span><span class="powerChip"><b>BIG</b><kbd>Z</kbd>/<kbd>1</kbd></span><span class="powerChip"><b>SLOW</b><kbd>X</kbd>/<kbd>2</kbd></span><span class="powerChip"><b>MINI</b><kbd>C</kbd>/<kbd>3</kbd></span></div>
+          <div class="powerGuide"><span class="playerTag">P2</span><span class="powerChip"><b>BIG</b><kbd>7</kbd></span><span class="powerChip"><b>SLOW</b><kbd>8</kbd></span><span class="powerChip"><b>MINI</b><kbd>9</kbd></span></div>
+          <div class="powerGuide strongPowerGuide"><span class="playerTag">STRONG</span><span class="powerChip"><b>P1</b><kbd>D</kbd></span><span class="powerChip"><b>P2</b><kbd>J</kbd>/<kbd>←</kbd></span></div>
+          <p class="panelNote">Miss: +1 bar · Power-up: −2 bars · Two Hands: +1 / 4 hits<br>STRONG: +50% next shot; glow until hit, speed resets on defense. BIG / SLOW affect both in Two Hands.</p>
+          <div class="statusCard"><p id="powerStatus" aria-live="polite">P1 charge: 0/6 segments</p><p id="recordStatus" aria-live="polite">Local records</p></div>
+        </section>
+      </div>
+    </details>
+    <details class="settingsGroup">
+      <summary><span><span class="sectionIcon" aria-hidden="true">🏅</span> Ranking</span></summary>
+      <div class="settingsGroupContent">
+        <p id="rankingEmpty" class="panelNote">No completed results yet.</p>
+        <ol id="rankingList" class="rankingList" aria-live="polite"></ol>
+      </div>
+    </details>
+    <details class="settingsGroup">
+      <summary><span><span class="sectionIcon" aria-hidden="true">⚙</span> Gameplay setting</span></summary>
+      <div class="settingsGroupContent">
+        <section class="panelSection" aria-label="Gameplay settings">
+          <div class="settingsGrid">
+            <div class="settingBlock"><h3 class="sectionHeading"><span class="sectionIcon" aria-hidden="true">🏆</span>Match</h3>
+              <div class="options" aria-label="Match format">
+                <button id="bestOf5" type="button" class="active" aria-pressed="true">Best of 5</button>
+                <button id="bestOf7" type="button" aria-pressed="false">Best of 7</button>
+              </div>
+            </div>
+            <div class="settingBlock"><h3 class="sectionHeading"><span class="sectionIcon" aria-hidden="true">◉</span>Difficulty</h3>
+              <div class="options" aria-label="Difficulty">
+                <button id="difficultyEasy" type="button" aria-pressed="false">Easy</button>
+                <button id="difficultyMedium" type="button" class="active" aria-pressed="true">Med</button>
+                <button id="difficultyHard" type="button" aria-pressed="false">Hard</button>
+              </div>
+            </div>
+            <div class="settingBlock"><h3 class="sectionHeading"><span class="sectionIcon" aria-hidden="true">↯</span>Ball speed</h3>
+              <div class="options" aria-label="Ball speed">
+                <button id="speedSlow" type="button" aria-pressed="false">Slow</button>
+                <button id="speedNormal" type="button" class="active" aria-pressed="true">Normal</button>
+                <button id="speedFast" type="button" aria-pressed="false">Fast</button>
+              </div>
+            </div>
+            <div class="settingBlock"><h3 class="sectionHeading"><span class="sectionIcon" aria-hidden="true">●</span>Ball size</h3>
+              <div class="options" aria-label="Ball size">
+                <button id="ballSmall" type="button" class="active" aria-pressed="true">Small</button>
+                <button id="ballMedium" type="button" aria-pressed="false">Med</button>
+                <button id="ballLarge" type="button" aria-pressed="false">Large</button>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="settingBlock"><h3 class="sectionHeading"><span class="sectionIcon" aria-hidden="true">↯</span>Ball speed</h3>
-          <div class="options" aria-label="Ball speed">
-            <button id="speedSlow" type="button" aria-pressed="false">Slow</button>
-            <button id="speedNormal" type="button" class="active" aria-pressed="true">Normal</button>
-            <button id="speedFast" type="button" aria-pressed="false">Fast</button>
+          <p class="panelNote">Changes take effect when the next match starts or the current match is restarted (R twice).</p>
+        </section>
+      </div>
+    </details>
+    <details class="settingsGroup">
+      <summary><span><span class="sectionIcon" aria-hidden="true">✦</span> Visual setting</span></summary>
+      <div class="settingsGroupContent">
+        <section class="panelSection" id="visualizerSettings" aria-labelledby="visualizerHeading">
+          <h3 class="sectionHeading" id="visualizerHeading"><span class="sectionIcon" aria-hidden="true">♫</span>Audio visualizer</h3>
+          <p class="panelNote">Primary music source · local MP3</p>
+          <div class="musicPlayer">
+            <audio id="localMusic" controls preload="metadata">
+              <source src="./1%20Hour%20Skrillex.mp3" type="audio/mpeg">
+              Your browser does not support local MP3 playback.
+            </audio>
           </div>
-        </div>
-        <div class="settingBlock"><h3 class="sectionHeading"><span class="sectionIcon" aria-hidden="true">●</span>Ball size</h3>
-          <div class="options" aria-label="Ball size">
-            <button id="ballSmall" type="button" class="active" aria-pressed="true">Small</button>
-            <button id="ballMedium" type="button" aria-pressed="false">Med</button>
-            <button id="ballLarge" type="button" aria-pressed="false">Large</button>
+          <details class="musicAlternative">
+            <summary>YouTube Music · secondary source</summary>
+            <div class="musicPlayer">
+              <iframe
+                src="https://www.youtube.com/embed/videoseries?list=PLK4govusmcewBf08ChwmXdi9lk34RfMe_&amp;playsinline=1&amp;rel=0"
+                title="YouTube Music playlist player"
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowfullscreen></iframe>
+            </div>
+            <a class="musicLink" href="https://music.youtube.com/playlist?list=PLK4govusmcewBf08ChwmXdi9lk34RfMe_" target="_blank" rel="noopener noreferrer">Open playlist in YouTube Music</a>
+          </details>
+          <label><span>Visualizer</span><input id="vizEnabled" type="checkbox" checked></label>
+          <p class="panelNote">Graphics quality: <strong>ULTRA</strong></p>
+          <div class="options" aria-label="Audio source">
+            <button id="audioFile" type="button" class="active" aria-pressed="true">Local MP3</button>
+            <button id="audioScreen" type="button" aria-pressed="false">Tab / screen</button>
+            <button id="audioMic" type="button" aria-pressed="false">Microphone</button>
           </div>
-        </div>
+          <p class="panelNote">Play the local MP3 to visualize its audio. Tab / screen and microphone remain available as alternatives.</p>
+          <div class="options" aria-label="Visualizer effects">
+            <button id="effectSpectrum" type="button" aria-pressed="false">Spectrum</button>
+            <button id="effectPulse" type="button" aria-pressed="false">Pulse</button>
+            <button id="effectGrid" type="button" aria-pressed="false">Grid</button>
+          </div>
+          <label>Intensity <input id="vizIntensity" type="range" min="0" max="2" step="0.1" value="1.2"></label>
+          <label>Sensitivity <input id="vizSensitivity" type="range" min="0.5" max="3" step="0.1" value="0.8"></label>
+          <label>Effect opacity <input id="vizOpacity" type="range" min="0" max="1" step="0.05" value="0.25"></label>
+          <label>Resolution <select id="vizResolution"><option value="720">720p</option><option value="1080">1080p</option></select></label>
+          <label>Target FPS <select id="vizFps"><option>30</option><option>60</option><option>120</option><option>144</option></select></label>
+          <p id="visualizerStatus" aria-live="polite">ULTRA · 1080p · 144 FPS target · Local MP3 ready; press play</p>
+          <p class="panelNote">Audio is analyzed locally only; it is never recorded or uploaded. Screen capture requires selecting the tab's audio-sharing option.</p>
+        </section>
+        <button id="fullscreen" type="button"><span class="fullscreenIcon" aria-hidden="true">⛶</span>Toggle fullscreen <kbd>F</kbd></button>
       </div>
-    </section>
-    <section class="panelSection" aria-labelledby="powerHeading">
-      <h3 class="sectionHeading" id="powerHeading"><span class="sectionIcon" aria-hidden="true">ϟ</span>Power-ups</h3>
-      <div class="powerGuide"><span class="playerTag">P1</span><span class="powerChip"><b>BIG</b><kbd>Z</kbd>/<kbd>1</kbd></span><span class="powerChip"><b>SLOW</b><kbd>X</kbd>/<kbd>2</kbd></span><span class="powerChip"><b>MINI</b><kbd>C</kbd>/<kbd>3</kbd></span></div>
-      <div class="powerGuide"><span class="playerTag">P2</span><span class="powerChip"><b>BIG</b><kbd>7</kbd></span><span class="powerChip"><b>SLOW</b><kbd>8</kbd></span><span class="powerChip"><b>MINI</b><kbd>9</kbd></span></div>
-      <p class="panelNote">1 point lost = 1 bar · Power-up = 2 bars<br>Two Hands: 4 hits = 1 bar · BIG / SLOW affect both</p>
-      <div class="statusCard"><p id="powerStatus" aria-live="polite">P1 charge: 0/6 segments</p><p id="recordStatus" aria-live="polite">Local records</p></div>
-    </section>
-    <section class="panelSection" id="visualizerSettings" aria-labelledby="visualizerHeading">
-      <h3 class="sectionHeading" id="visualizerHeading"><span class="sectionIcon" aria-hidden="true">✦</span>Audio visualizer</h3>
-      <div class="musicPlayer">
-        <iframe
-          src="https://www.youtube.com/embed/videoseries?list=PLK4govusmcewBf08ChwmXdi9lk34RfMe_&amp;playsinline=1&amp;rel=0"
-          title="YouTube Music playlist player"
-          loading="lazy"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allow="autoplay; encrypted-media; picture-in-picture"
-          allowfullscreen></iframe>
-      </div>
-      <a class="musicLink" href="https://music.youtube.com/playlist?list=PLK4govusmcewBf08ChwmXdi9lk34RfMe_" target="_blank" rel="noopener noreferrer">Open playlist in YouTube Music</a>
-      <label><span>Visualizer</span><input id="vizEnabled" type="checkbox" checked></label>
-      <div class="options" aria-label="Graphics quality">
-        <button id="qualityEco" type="button" class="active" aria-pressed="true">ECO</button>
-        <button id="qualityUltra" type="button" aria-pressed="false">ULTRA</button>
-      </div>
-      <div class="options" aria-label="Audio source">
-        <button id="audioScreen" type="button" class="active" aria-pressed="true">Tab / screen</button>
-        <button id="audioMic" type="button" aria-pressed="false">Microphone</button>
-      </div>
-      <label><span>Auto-start microphone</span><input id="vizAutoMic" type="checkbox"></label>
-      <p class="panelNote">Listens through your microphone, so music must play through speakers. Keep microphone permission enabled in your browser.</p>
-      <div class="options" aria-label="Visualizer effects">
-        <button id="effectSpectrum" type="button" aria-pressed="false">Spectrum</button>
-        <button id="effectPulse" type="button" aria-pressed="false">Pulse</button>
-        <button id="effectGrid" type="button" aria-pressed="false">Grid</button>
-      </div>
-      <button id="audioStart" type="button">Start audio</button>
-      <button id="audioStop" type="button" disabled>Stop audio</button>
-      <label>Intensity <input id="vizIntensity" type="range" min="0" max="2" step="0.1" value="1"></label>
-      <label>Sensitivity <input id="vizSensitivity" type="range" min="0.5" max="3" step="0.1" value="1.6"></label>
-      <label>Effect opacity <input id="vizOpacity" type="range" min="0" max="1" step="0.05" value="0.25"></label>
-      <label>Resolution <select id="vizResolution"><option value="720">720p</option><option value="1080">1080p</option></select></label>
-      <label>Target FPS <select id="vizFps"><option>30</option><option>60</option><option>120</option><option>144</option></select></label>
-      <p id="visualizerStatus" aria-live="polite">ECO · 720p · 30 FPS target · No audio</p>
-      <p class="panelNote">Audio is analyzed locally only; it is never recorded or uploaded. Screen capture requires selecting the tab's audio-sharing option.</p>
-    </section>
-    <button id="fullscreen" type="button"><span class="fullscreenIcon" aria-hidden="true">⛶</span>Toggle fullscreen <kbd>F</kbd></button>
+    </details>
     <div class="panelCredits" aria-label="Developer credits">
       <span>by Fabricio Carol Developer</span>
       <a href="https://www.linkedin.com/in/fabricio-carol/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
@@ -277,7 +366,7 @@
       </a>
     </div>
   </section>
-  <button id="controlsToggle" type="button" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="controlsPanel"><span class="toggleIcon" aria-hidden="true">⚙︎</span></button>
+  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="controlsPanel"><span class="toggleIcon" aria-hidden="true"><span></span><span></span><span></span></span><span class="toggleLabel">MENU</span></button>
   <footer class="creditFooter" aria-label="Developer credits">
     <span>by Fabricio Carol Developer</span>
     <a href="https://www.linkedin.com/in/fabricio-carol/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
@@ -294,9 +383,42 @@
     const recordStatus = document.querySelector('#recordStatus');
     const controlsPanel = document.querySelector('#controlsPanel');
     const controlsToggle = document.querySelector('#controlsToggle');
-    const W = 960, H = 480, PH = 88;
+    const controlsClose = document.querySelector('#controlsClose');
+    const gameModeOverlay = document.querySelector('#gameModeOverlay');
+    const startGameButton = document.querySelector('#startGame');
+    const rankingList = document.querySelector('#rankingList');
+    const rankingEmpty = document.querySelector('#rankingEmpty');
+    const dockedSettingsQuery = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+    function isDockedSettings() {
+      return dockedSettingsQuery.matches && !document.fullscreenElement;
+    }
+    function syncControlsLayout() {
+      const floatingSettingsOpen = controlsToggle.getAttribute('aria-expanded') === 'true'
+        || controlsPanel.classList.contains('is-closing');
+      if (isDockedSettings()) {
+        if (floatingSettingsOpen) paused = pausedBeforeControls;
+        controlsPanel.classList.remove('is-closing');
+        controlsPanel.hidden = false;
+        controlsPanel.inert = false;
+        controlsToggle.hidden = true;
+        controlsToggle.setAttribute('aria-expanded', 'true');
+        controlsClose.hidden = true;
+        pausedBeforeControls = paused;
+        return;
+      }
+      if (floatingSettingsOpen) paused = pausedBeforeControls;
+      controlsPanel.classList.remove('is-closing');
+      controlsPanel.hidden = true;
+      controlsPanel.inert = true;
+      controlsToggle.hidden = false;
+      controlsToggle.setAttribute('aria-expanded', 'false');
+      controlsClose.hidden = false;
+    }
+    const W = 960, H = 480, PH = 88, BALL_BASE_SPEED = 5, STRONG_SHOT_MULTIPLIER = 1.5;
     let player, cpu, ball, score, keys = {}, paused = false, pausedBeforeControls = false, retryPrompt = false, pausedBeforeRetry = false;
     let gameMode = 'single';
+    let gameStarted = false;
+    let gameModeSelectionReturn = null;
     let touchCount = 0;
     let lastRunHits = 0;
     let matchLength = 5, matchWins = [0, 0], gameOver = false, matchWinner = -1;
@@ -306,9 +428,12 @@
     let lastFrameTime = performance.now();
     let playerHeight = PH, cpuHeight = PH;
     let powerCharges = [0, 0];
+    let strongShotReady = [false, false], strongShotInFlight = false;
     let boostUntil = [0, 0], slowUntil = [0, 0], shrinkUntil = [0, 0];
     let difficulty = 'medium', cpuAimOffset = 0;
+    const pendingGameplaySettings = { matchLength: 5, difficulty: 'medium', speedMode: 'normal', ballRadius: 7 };
     const recordKey = 'pong-local-record-v1';
+    const rankingStorageKey = 'pong-latest-ranking-v1';
     let localRecord = { singleBestSeries: 0, twoPlayerBestSeries: [0, 0], twoHandsHits: 0 };
     try {
       const savedRecord = JSON.parse(localStorage.getItem(recordKey) || '{}');
@@ -319,6 +444,23 @@
       while (localRecord.twoPlayerBestSeries.length < 2) localRecord.twoPlayerBestSeries.push(0);
       localRecord.twoHandsHits = Number(savedRecord.twoHandsHits) || 0;
     } catch { /* Storage may be unavailable in private or restricted contexts. */ }
+    let latestRankings = {};
+    try {
+      const savedRankings = JSON.parse(localStorage.getItem(rankingStorageKey) || '{}');
+      if (savedRankings && typeof savedRankings === 'object' && !Array.isArray(savedRankings)) {
+        for (const [key, entry] of Object.entries(savedRankings)) {
+          if (entry && ['single', 'two', 'twoHands'].includes(entry.mode) &&
+            ['easy', 'medium', 'hard'].includes(entry.difficulty) &&
+            ['slow', 'normal', 'fast'].includes(entry.speed) &&
+            ['Small', 'Medium', 'Large'].includes(entry.ballSize) &&
+            [5, 7].includes(entry.matchLength) &&
+            typeof entry.score === 'string' &&                         Number.isFinite(entry.updatedAt) && entry.updatedAt > 0 &&
+            entry.updatedAt <= 8640000000000000) {
+            latestRankings[key] = entry;
+          }
+        }
+      }
+    } catch { /* Ranking history is optional when storage is unavailable or invalid. */ }
     const difficultySettings = {
       easy: { speed: 2.2, aimError: 90 },
       medium: { speed: 3.4, aimError: 36 },
@@ -338,7 +480,57 @@
         recordStatus.textContent = `1 Player record: ${localRecord.singleBestSeries} games won in one series`;
       }
     }
+    function renderLatestRankings() {
+      const modeLabels = { single: '1 Player', two: '2 Players', twoHands: 'Two Hands' };
+      const difficultyLabels = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+      const speedLabels = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
+      const entries = Object.values(latestRankings).sort((a, b) => b.updatedAt - a.updatedAt);
+      rankingList.replaceChildren();
+      rankingEmpty.hidden = entries.length > 0;
+      for (const entry of entries) {
+        const item = document.createElement('li');
+        item.className = 'rankingItem';
+        const resultRow = document.createElement('div');
+        resultRow.className = 'rankingResultRow';
+        const mode = document.createElement('strong');
+        mode.textContent = modeLabels[entry.mode];
+        const scoreLabel = document.createElement('span');
+        scoreLabel.className = 'rankingScore';
+        scoreLabel.textContent = entry.score;
+        resultRow.append(mode, scoreLabel);
+        const config = document.createElement('span');
+        config.className = 'rankingConfig';
+        const matchFormat = entry.mode === 'twoHands' ? '' : ` · Best of ${entry.matchLength}`;
+        config.textContent = `${difficultyLabels[entry.difficulty]} · ${speedLabels[entry.speed]} · ${entry.ballSize}${matchFormat}`;
+        const date = document.createElement('time');
+        date.className = 'rankingDate';
+        date.dateTime = new Date(entry.updatedAt).toISOString();
+        date.textContent = new Date(entry.updatedAt).toLocaleString();
+        item.append(resultRow, config, date);
+        rankingList.append(item);
+      }
+    }
+    function saveLatestRanking() {
+      const ballSize = ballRadius === 7 ? 'Small' : ballRadius === 12 ? 'Medium' : 'Large';
+      const scoreLabel = gameMode === 'twoHands'
+        ? `${lastRunHits} hits`
+        : `P1 ${matchWins[0]}–${matchWins[1]} ${gameMode === 'single' ? 'CPU' : 'P2'}`;
+      const entry = {
+        mode: gameMode,
+        difficulty,
+        speed: speedMode,
+        ballSize,
+        matchLength,
+        score: scoreLabel,
+        updatedAt: Date.now()
+      };
+      const key = [entry.mode, entry.difficulty, entry.speed, ballSize].join('|');
+      latestRankings[key] = entry;
+      try { localStorage.setItem(rankingStorageKey, JSON.stringify(latestRankings)); } catch { /* Keep this session's ranking if storage is unavailable. */ }
+      renderLatestRankings();
+    }
     updateRecordDisplay();
+    renderLatestRankings();
     function updatePowerDisplay() {
       powerStatus.textContent = gameMode === 'twoHands'
         ? `Two Hands · Hits: ${touchCount} · Charge: ${powerCharges[0]}/6 segments`
@@ -348,20 +540,23 @@
     }
     function activatePowerUp(type, side) {
       if (gameMode === 'twoHands') {
-        if (powerCharges[0] < 2 || !['big', 'slow'].includes(type)) return;
+        if (powerCharges[0] < 2 || !['big', 'slow', 'strong'].includes(type) ||
+          (type === 'strong' && strongShotReady[side])) return;
         powerCharges[0] -= 2;
+        if (type === 'strong') strongShotReady[side] = true;
         const expiresAt = performance.now() + (type === 'big' ? 5000 : 10000);
         if (type === 'big') boostUntil = [expiresAt, expiresAt];
         if (type === 'slow') slowUntil = [expiresAt, expiresAt];
         updatePowerDisplay();
         return;
       }
-      if (powerCharges[side] < 2) return;
+      if (powerCharges[side] < 2 || (type === 'strong' && strongShotReady[side])) return;
       powerCharges[side] -= 2;
       const now = performance.now();
       if (type === 'big') boostUntil[side] = now + 5000;
       if (type === 'slow') slowUntil[side] = now + 10000;
       if (type === 'mini') shrinkUntil[1 - side] = now + 5000;
+      if (type === 'strong') strongShotReady[side] = true;
       updatePowerDisplay();
     }
     function recordPaddleHit() {
@@ -381,29 +576,98 @@
     function updateCpuAimOffset() {
       cpuAimOffset = (Math.random() * 2 - 1) * difficultySettings[difficulty].aimError;
     }
+    function applyPendingGameplaySettings() {
+      matchLength = pendingGameplaySettings.matchLength;
+      difficulty = pendingGameplaySettings.difficulty;
+      speedMode = pendingGameplaySettings.speedMode;
+      ballRadius = pendingGameplaySettings.ballRadius;
+      updateCpuAimOffset();
+    }
     function serve(direction) {
       serveDirection = direction;
       ball = { x: W / 2, y: H / 2, vx: 0, vy: 0 };
+      strongShotInFlight = false;
       serveWaiting = true;
       serveCountdown = null;
       updateCpuAimOffset();
     }
-    function bounceFromPaddle(paddleY, paddleHeight, direction) {
-      const speed = Math.hypot(ball.vx, ball.vy);
+    function bounceFromPaddle(paddleY, paddleHeight, direction, side) {
+      const poweredShot = strongShotReady[side];
+      const speed = poweredShot
+        ? BALL_BASE_SPEED * STRONG_SHOT_MULTIPLIER
+        : strongShotInFlight ? BALL_BASE_SPEED : Math.hypot(ball.vx, ball.vy);
       const offset = Math.max(-1, Math.min(1,
         (ball.y - paddleY - paddleHeight / 2) / (paddleHeight / 2)
       ));
       const angle = offset * Math.PI / 4;
       ball.vx = direction * speed * Math.cos(angle);
       ball.vy = speed * Math.sin(angle);
+      if (poweredShot) {
+        strongShotReady[side] = false;
+        strongShotInFlight = true;
+      } else if (strongShotInFlight) {
+        strongShotInFlight = false;
+      }
     }
     function startServe() {
       if (serveWaiting && serveCountdown === null) serveCountdown = 2000;
     }
+    function startGame() {
+      if (gameStarted) return;
+      gameStarted = true;
+      gameModeOverlay.hidden = true;
+      gameModeSelectionReturn = null;
+      keys = {};
+      reset();
+      startServe();
+    }
+    function showGameModeSelection() {
+      if (!gameModeOverlay.hidden) return;
+      gameModeSelectionReturn = {
+        gameStarted,
+        gameMode,
+        paused,
+        retryPrompt,
+        gameOver,
+        matchWinner
+      };
+      gameStarted = false;
+      paused = true;
+      retryPrompt = false;
+      keys = {};
+      gameModeOverlay.hidden = false;
+    }
+    function closeGameModeSelection() {
+      if (gameModeOverlay.hidden) return;
+      const previousState = gameModeSelectionReturn;
+      gameModeOverlay.hidden = true;
+      gameModeSelectionReturn = null;
+      if (!previousState || !previousState.gameStarted) {
+        startGame();
+        return;
+      }
+      gameMode = previousState.gameMode;
+      gameStarted = previousState.gameStarted;
+      paused = previousState.paused;
+      retryPrompt = previousState.retryPrompt;
+      gameOver = previousState.gameOver;
+      matchWinner = previousState.matchWinner;
+      keys = {};
+      updateRecordDisplay();
+      updatePowerDisplay();
+      Object.entries(modeButtons).forEach(([mode, button]) => {
+        const isActive = mode === gameMode;
+        button.classList.toggle('active', isActive);
+        button.setAttribute('aria-pressed', String(isActive));
+      });
+    }
     function reset() {
+      applyPendingGameplaySettings();
       player = cpu = (H - PH) / 2;
       playerHeight = cpuHeight = PH;
       powerCharges = [0, 0];
+      strongShotReady = [false, false];
+      strongShotInFlight = false;
       touchCount = 0; lastRunHits = 0;
       boostUntil = [0, 0]; slowUntil = [0, 0]; shrinkUntil = [0, 0];
       score = [0, 0]; matchWins = [0, 0]; gameOver = false; matchWinner = -1;
@@ -428,6 +692,7 @@
             localRecord.twoPlayerBestSeries[1] = Math.max(localRecord.twoPlayerBestSeries[1], matchWins[1]);
           }
           if (gameMode !== 'twoHands') saveLocalRecord();
+          saveLatestRanking();
           return;
         }
       }
@@ -444,6 +709,7 @@
       paused = true;
       matchWinner = -1;
       updatePowerDisplay();
+      saveLatestRanking();
     }
     function resize() {
       const dpr = devicePixelRatio || 1;
@@ -470,8 +736,8 @@
           serveCountdown -= delta;
           if (serveCountdown <= 0) {
             const serveAngle = (Math.random() * 2 - 1) * 0.35;
-            ball.vx = 5 * serveDirection * Math.cos(serveAngle);
-            ball.vy = 5 * Math.sin(serveAngle);
+            ball.vx = BALL_BASE_SPEED * serveDirection * Math.cos(serveAngle);
+            ball.vy = BALL_BASE_SPEED * Math.sin(serveAngle);
             serveWaiting = false;
             serveCountdown = null;
           }
@@ -500,11 +766,11 @@
         ball.x += ball.vx * motionScale; ball.y += ball.vy * motionScale;
         if (ball.y < ballRadius || ball.y > H - ballRadius) ball.vy *= -1;
         if (ball.vx < 0 && ball.x < 34 && ball.x > 20 && ball.y > player - ballRadius && ball.y < player + playerHeight + ballRadius) {
-          bounceFromPaddle(player, playerHeight, 1);
+          bounceFromPaddle(player, playerHeight, 1, 0);
           recordPaddleHit();
         }
         if (ball.vx > 0 && ball.x > W - 34 && ball.x < W - 20 && ball.y > cpu - ballRadius && ball.y < cpu + cpuHeight + ballRadius) {
-          bounceFromPaddle(cpu, cpuHeight, -1);
+          bounceFromPaddle(cpu, cpuHeight, -1, 1);
           recordPaddleHit();
         }
         if (ball.x < 0) {
@@ -536,9 +802,9 @@
         ctx.fillText(`${matchWins[0]} games`, W / 4, 94);
         ctx.fillText(`${matchWins[1]} games`, W * 3 / 4, 94);
       }
-      ctx.fillStyle = '#f3f4f6';
-      ctx.fillRect(24, player, 10, playerHeight); ctx.fillRect(W - 34, cpu, 10, cpuHeight);
-      ctx.beginPath(); ctx.arc(ball.x, ball.y, ballRadius, 0, Math.PI * 2); ctx.fill();
+      drawPaddle(24, player, playerHeight, 0);
+      drawPaddle(W - 34, cpu, cpuHeight, 1);
+      drawBall();
       if (serveWaiting && !paused && !gameOver) {
         ctx.fillStyle = '#9da3ae';
         ctx.font = '13px system-ui';
@@ -589,18 +855,52 @@
         ctx.fillRect(startX + index * (segmentWidth + segmentGap), 64, segmentWidth, 5);
       }
     }
+    function drawPaddle(x, y, height, side) {
+      ctx.save();
+      if (strongShotReady[side]) {
+        ctx.shadowColor = '#facc15';
+        ctx.shadowBlur = 20;
+        ctx.fillStyle = '#fff1a8';
+      } else {
+        ctx.fillStyle = '#f3f4f6';
+      }
+      ctx.fillRect(x, y, 10, height);
+      ctx.restore();
+    }
+    function drawBall() {
+      const scaleX = canvas.width / W;
+      const scaleY = canvas.height / H;
+      const pixelRadius = ballRadius * Math.min(scaleX, scaleY);
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.ellipse(ball.x, ball.y, pixelRadius / scaleX, pixelRadius / scaleY, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
     addEventListener('keydown', e => {
-      if (['ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
-      if (e.key === 'Escape' && !controlsPanel.hidden) {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', ' '].includes(e.key)) e.preventDefault();
+      if (e.key === 'Escape' && !gameModeOverlay.hidden) {
+        closeGameModeSelection();
+        return;
+      }
+      if (e.key === 'Escape' && !controlsPanel.hidden && !isDockedSettings()) {
         closeControls();
         return;
       }
+      if (!gameStarted) return;
       if (e.key === 'Escape' && retryPrompt) {
         retryPrompt = false;
         paused = pausedBeforeRetry;
         return;
       }
-      if (!controlsPanel.hidden) return;
+      if (e.key === 'Escape') {
+        showGameModeSelection();
+        return;
+      }
+      if (!controlsPanel.hidden && !isDockedSettings()) return;
       const key = e.key.toLowerCase();
       if (gameOver) {
         if (!e.repeat && [' ', 'w', 's', 'i', 'k', 'arrowup', 'arrowdown'].includes(key)) {
@@ -625,11 +925,13 @@
       keys[key] = true;
       if (!e.repeat) {
         if (gameMode === 'twoHands') {
-          const power = { z: 'big', '1': 'big', x: 'slow', '2': 'slow', '7': 'big', '8': 'slow' }[key];
-          if (power) activatePowerUp(power, 0);
+          const playerOnePower = { z: 'big', '1': 'big', x: 'slow', '2': 'slow', d: 'strong' }[key];
+          const playerTwoPower = { '7': 'big', '8': 'slow', j: 'strong', arrowleft: 'strong' }[key];
+          if (playerOnePower) activatePowerUp(playerOnePower, 0);
+          if (playerTwoPower) activatePowerUp(playerTwoPower, 1);
         } else {
-          const playerOnePower = { z: 'big', '1': 'big', x: 'slow', '2': 'slow', c: 'mini', '3': 'mini' }[key];
-          const playerTwoPower = { '7': 'big', '8': 'slow', '9': 'mini' }[key];
+          const playerOnePower = { z: 'big', '1': 'big', x: 'slow', '2': 'slow', c: 'mini', '3': 'mini', d: 'strong' }[key];
+          const playerTwoPower = { '7': 'big', '8': 'slow', '9': 'mini', j: 'strong', arrowleft: 'strong' }[key];
           if (playerOnePower) activatePowerUp(playerOnePower, 0);
           if (gameMode === 'two' && playerTwoPower) activatePowerUp(playerTwoPower, 1);
         }
@@ -642,14 +944,14 @@
     function pointerSide(e) {
       if (gameMode === 'single') return 0;
       const rect = canvas.getBoundingClientRect();
-      if (matchMedia('(orientation: portrait)').matches) {
+      if (matchMedia('(orientation: portrait) and (max-width: 767px)').matches) {
         return e.clientY < rect.top + rect.height / 2 ? 0 : 1;
       }
       return e.clientX < rect.left + rect.width / 2 ? 0 : 1;
     }
     function movePaddleWithPointer(e, side) {
       const rect = canvas.getBoundingClientRect();
-      const isPortrait = matchMedia('(orientation: portrait)').matches;
+      const isPortrait = matchMedia('(orientation: portrait) and (max-width: 767px)').matches;
       const normalizedY = isPortrait
         ? (rect.right - e.clientX) / rect.width
         : (e.clientY - rect.top) / rect.height;
@@ -690,7 +992,8 @@
       }
     }
 
-    addEventListener('resize', resize); reset(); resize(); frame();
+    addEventListener('resize', () => { resize(); syncControlsLayout(); });
+    syncControlsLayout(); reset(); resize(); frame();
     function openControls() {
       if (controlsPanel.hidden) pausedBeforeControls = paused;
       paused = true;
@@ -708,7 +1011,7 @@
       controlsToggle.focus();
     }
     controlsPanel.addEventListener('animationend', e => {
-      if (e.animationName === 'controls-close') {
+      if (e.animationName === 'controls-close' || e.animationName === 'controls-close-portrait') {
         controlsPanel.hidden = true;
         controlsPanel.classList.remove('is-closing');
         paused = pausedBeforeControls;
@@ -718,7 +1021,7 @@
       if (controlsToggle.getAttribute('aria-expanded') === 'true') closeControls();
       else openControls();
     });
-    document.getElementById('controlsClose').addEventListener('click', closeControls);
+    controlsClose.addEventListener('click', closeControls);
     const modeButtons = {
       single: document.getElementById('modeSingle'),
       two: document.getElementById('modeTwoPlayers'),
@@ -728,7 +1031,7 @@
       button.addEventListener('click', () => {
         gameMode = mode;
         keys = {};
-        reset();
+        if (!gameStarted) paused = true;
         updateRecordDisplay();
         updatePowerDisplay();
         Object.entries(modeButtons).forEach(([buttonMode, modeButton]) => {
@@ -738,24 +1041,19 @@
         });
       });
     });
+    startGameButton.addEventListener('click', startGame);
     const matchButtons = {
       5: document.getElementById('bestOf5'),
       7: document.getElementById('bestOf7')
     };
     Object.entries(matchButtons).forEach(([length, button]) => {
       button.addEventListener('click', () => {
-        matchLength = Number(length);
-        matchWins = [0, 0];
-        score = [0, 0];
-        gameOver = false;
-        paused = false;
-        retryPrompt = false;
+        pendingGameplaySettings.matchLength = Number(length);
         Object.entries(matchButtons).forEach(([buttonLength, matchButton]) => {
           const isActive = buttonLength === length;
           matchButton.classList.toggle('active', isActive);
           matchButton.setAttribute('aria-pressed', String(isActive));
         });
-        serve(Math.random() < .5 ? -1 : 1);
       });
     });
     const fullscreenButton = document.getElementById('fullscreen');
@@ -771,11 +1069,11 @@
     document.addEventListener('fullscreenchange', () => {
       if (document.fullscreenElement) {
         document.body.classList.add('fullscreen');
-        resize();
       } else {
         document.body.classList.remove('fullscreen');
-        resize();
       }
+      syncControlsLayout();
+      resize();
     });
     const sizeButtons = document.querySelectorAll('.options[aria-label="Ball size"] button');
     sizeButtons.forEach(button => {
@@ -783,9 +1081,9 @@
         sizeButtons.forEach(btn => btn.classList.remove('active'));
         button.classList.add('active');
         sizeButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn === button)));
-        if (button.id === 'ballSmall') ballRadius = 7;
-        if (button.id === 'ballMedium') ballRadius = 12;
-        if (button.id === 'ballLarge') ballRadius = 18;
+        if (button.id === 'ballSmall') pendingGameplaySettings.ballRadius = 7;
+        if (button.id === 'ballMedium') pendingGameplaySettings.ballRadius = 12;
+        if (button.id === 'ballLarge') pendingGameplaySettings.ballRadius = 27;
       });
     });
     const difficultyButtons = {
@@ -795,8 +1093,7 @@
     };
     Object.entries(difficultyButtons).forEach(([level, button]) => {
       button.addEventListener('click', () => {
-        difficulty = level;
-        updateCpuAimOffset();
+        pendingGameplaySettings.difficulty = level;
         Object.entries(difficultyButtons).forEach(([buttonLevel, difficultyButton]) => {
           const isActive = buttonLevel === level;
           difficultyButton.classList.toggle('active', isActive);
@@ -811,7 +1108,7 @@
     };
     Object.entries(speedButtons).forEach(([mode, button]) => {
       button.addEventListener('click', () => {
-        speedMode = mode;
+        pendingGameplaySettings.speedMode = mode;
         Object.entries(speedButtons).forEach(([buttonMode, speedButton]) => {
           const isActive = buttonMode === mode;
           speedButton.classList.toggle('active', isActive);
@@ -822,22 +1119,31 @@
 
     class VisualizerSettings {
       constructor() {
-        const defaults = { enabled: true, quality: 'eco', source: 'screen', effect: 'pulse', intensity: 1, sensitivity: 1.6, opacity: 0.25, resolution: '720', fps: 30, autoMic: false };
+        const defaults = { enabled: true, quality: 'ultra', source: 'file', effect: 'pulse', intensity: 1.2, sensitivity: 0.8, opacity: 0.25, resolution: '1080', fps: 144 };
+        let saved = {};
         try {
-          const saved = JSON.parse(localStorage.getItem('pong-visualizer-settings') || '{}');
+          saved = JSON.parse(localStorage.getItem('pong-visualizer-settings') || '{}');
           this.values = { ...defaults, ...saved };
           if (Number(saved.opacity) === 0.45) this.values.opacity = defaults.opacity;
           if (saved.effect === 'full') this.values.effect = 'pulse';
+          if (Number(saved.intensity) === 1 && Number(saved.sensitivity) === 1.6) {
+            this.values.intensity = defaults.intensity;
+            this.values.sensitivity = defaults.sensitivity;
+          }
         }
         catch { this.values = { ...defaults }; }
-        this.values.enabled = this.values.enabled !== false;
-        this.values.autoMic = this.values.autoMic === true;
-        if (!['eco', 'ultra'].includes(this.values.quality)) this.values.quality = 'eco';
-        if (!['screen', 'mic'].includes(this.values.source)) this.values.source = 'screen';
-        if (!['spectrum', 'pulse', 'grid'].includes(this.values.effect)) this.values.effect = 'pulse';
-        if (!['720', '1080'].includes(String(this.values.resolution))) this.values.resolution = '720';
+        this.values.enabled = true;
+        this.values.quality = 'ultra';
+        this.values.source = 'file';
+        this.values.effect = 'pulse';
+        delete this.values.autoMic;
+        if (saved.quality === 'eco') {
+          this.values.resolution = '1080';
+          this.values.fps = 144;
+        }
+        if (!['720', '1080'].includes(String(this.values.resolution))) this.values.resolution = '1080';
         this.values.resolution = String(this.values.resolution);
-        if (![30, 60, 120, 144].includes(Number(this.values.fps))) this.values.fps = this.values.quality === 'ultra' ? 144 : 30;
+        if (![30, 60, 120, 144].includes(Number(this.values.fps))) this.values.fps = 144;
         this.values.fps = Number(this.values.fps);
         this.values.intensity = Math.max(0, Math.min(2, Number(this.values.intensity) || 0));
         this.values.sensitivity = Math.max(0.5, Math.min(3, Number(this.values.sensitivity) || 1.6));
@@ -850,12 +1156,12 @@
     }
 
     class AudioAnalyzer {
-      constructor(context, stream, quality) {
+      constructor(context, input, quality, isAudioNode = false) {
         this.context = context;
         this.node = context.createAnalyser();
         this.node.smoothingTimeConstant = 0.8;
-        this.source = context.createMediaStreamSource(stream);
-        this.source.connect(this.node); // Deliberately not connected to speakers.
+        this.source = isAudioNode ? input : context.createMediaStreamSource(input);
+        this.source.connect(this.node);
         this.bands = new Float32Array(3);
         this.previousLevels = new Float32Array(3);
         this.soundPeak = false;
@@ -892,12 +1198,18 @@
         this.soundPeak = Math.max(...levels) > 0.08 && levelRise > 0.025;
         return this.bands;
       }
-      dispose() { this.source.disconnect(); this.node.disconnect(); }
+      dispose() { this.source.disconnect(this.node); this.node.disconnect(); }
     }
 
     class AudioCaptureService {
+      constructor(audioElement) {
+        this.audioElement = audioElement;
+        this.mediaElementContext = null;
+        this.mediaElementSource = null;
+      }
       async start(source, quality, onEnded) {
         this.stop();
+        if (source === 'file') return this.startLocalFile(quality);
         if (!navigator.mediaDevices) throw new Error('Audio capture is not supported in this browser.');
         let stream;
         if (source === 'screen') {
@@ -926,6 +1238,28 @@
           throw error;
         }
       }
+      async startLocalFile(quality) {
+        if (!this.audioElement) throw new Error('The local MP3 player is unavailable.');
+        try {
+          if (!this.mediaElementContext) {
+            const context = new AudioContext();
+            const source = context.createMediaElementSource(this.audioElement);
+            source.connect(context.destination);
+            this.mediaElementContext = context;
+            this.mediaElementSource = source;
+          }
+          if (this.mediaElementContext.state === 'closed') {
+            throw new Error('The local MP3 audio context is closed. Reload the page to retry.');
+          }
+          this.context = this.mediaElementContext;
+          await this.context.resume();
+          this.analyzer = new AudioAnalyzer(this.context, this.mediaElementSource, quality, true);
+          return this.analyzer;
+        } catch (error) {
+          this.stop();
+          throw error;
+        }
+      }
       stop() {
         if (this.stream) {
           this.stream.getTracks().forEach(track => { track.onended = null; track.stop(); });
@@ -933,8 +1267,14 @@
         }
         this.analyzer?.dispose();
         this.analyzer = null;
-        if (this.context && this.context.state !== 'closed') this.context.close();
+        if (this.context && this.context !== this.mediaElementContext && this.context.state !== 'closed') this.context.close();
         this.context = null;
+      }
+      destroy() {
+        this.stop();
+        if (this.mediaElementContext && this.mediaElementContext.state !== 'closed') this.mediaElementContext.close();
+        this.mediaElementContext = null;
+        this.mediaElementSource = null;
       }
     }
 
@@ -945,6 +1285,16 @@
         this.pulseColor = 0;
         this.pulseColorTarget = 0;
         this.pulseLevel = 0;
+        this.gridPhase = 0;
+        this.sunGlowLevel = 0;
+        this.gridStars = [];
+        let starSeed = 148927;
+        for (let star = 0; star < 36; star++) {
+          starSeed = (Math.imul(starSeed, 1664525) + 1013904223) >>> 0;
+          const x = starSeed / 4294967296;
+          starSeed = (Math.imul(starSeed, 1664525) + 1013904223) >>> 0;
+          this.gridStars.push({ x, y: (starSeed / 4294967296) * 0.78, phase: star * 1.7 });
+        }
         this.lastDrawTime = performance.now();
         this.resize('720');
       }
@@ -1036,21 +1386,138 @@
         }
 
         if (showGrid) {
-          ctx.globalAlpha = settings.opacity;
-          ctx.strokeStyle = `rgba(103,232,179,${0.22 + bass * 0.32 + mid * 0.1})`;
-          ctx.lineWidth = eco ? 1.4 : 1.8;
+          const audioMotion = bass * 0.7 + mid * 0.3;
+          this.gridPhase = (this.gridPhase + delta * (0.0002 + audioMotion * 0.00055)) % 1;
+          const glowTarget = Math.min(1, audioMotion * 0.8 + (analyzer?.soundPeak ? 0.42 : 0));
+          const glowResponse = 1 - Math.exp(-delta / (glowTarget > this.sunGlowLevel ? 85 : 420));
+          this.sunGlowLevel += (glowTarget - this.sunGlowLevel) * glowResponse;
+          const horizonY = h * 0.57;
+          const vanishingX = w / 2;
+          const gridAlpha = Math.min(1, settings.opacity * 1.65);
+          const sunRadius = Math.min(h * 0.24, w * 0.18);
+          const sunY = horizonY - sunRadius * 0.96;
+          const sunAlpha = Math.min(1, settings.opacity * 2.1);
+
+          const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+          sky.addColorStop(0, 'rgba(10,9,29,0.62)');
+          sky.addColorStop(0.68, 'rgba(44,17,66,0.42)');
+          sky.addColorStop(1, 'rgba(119,34,94,0.2)');
+          ctx.globalAlpha = gridAlpha;
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, w, horizonY);
+
+          for (const star of this.gridStars) {
+            const twinkle = 0.3 + (Math.sin(idlePhase * 1.8 + star.phase) + 1) * 0.25;
+            ctx.globalAlpha = gridAlpha * twinkle;
+            ctx.fillStyle = star.phase % 2 ? '#c4b5fd' : '#a5f3fc';
+            const size = star.phase % 5 < 1 ? 2 : 1;
+            ctx.fillRect(star.x * w, star.y * horizonY, size, size);
+          }
+
+          const sunGlowRadius = sunRadius * (1.75 + this.sunGlowLevel * 0.75);
+          const sunGlow = ctx.createRadialGradient(
+            vanishingX, sunY, sunRadius * 0.35, vanishingX, sunY, sunGlowRadius
+          );
+          sunGlow.addColorStop(0, `rgba(255,119,91,${0.2 + this.sunGlowLevel * 0.48})`);
+          sunGlow.addColorStop(0.55, `rgba(236,72,153,${0.1 + this.sunGlowLevel * 0.28})`);
+          sunGlow.addColorStop(1, 'rgba(236,72,153,0)');
+          ctx.globalAlpha = Math.min(1, settings.opacity * (1.3 + this.sunGlowLevel * 1.1));
+          ctx.fillStyle = sunGlow;
+          ctx.fillRect(
+            vanishingX - sunGlowRadius, sunY - sunGlowRadius,
+            sunGlowRadius * 2, sunGlowRadius * 2
+          );
+
+          const sunGradient = ctx.createLinearGradient(0, sunY - sunRadius, 0, sunY + sunRadius);
+          sunGradient.addColorStop(0, '#fff1b8');
+          sunGradient.addColorStop(0.3, '#ffbd68');
+          sunGradient.addColorStop(0.65, '#ff7083');
+          sunGradient.addColorStop(1, '#ed4b9b');
+          ctx.globalAlpha = sunAlpha;
+          ctx.shadowColor = '#ff6b9b';
+          ctx.shadowBlur = 14 + audioMotion * 12;
+          ctx.fillStyle = sunGradient;
           ctx.beginPath();
-          for (let row = 0; row < 4; row++) {
-            const y = h * (0.78 + row * 0.07 + bass * 0.012);
-            ctx.moveTo(0, y); ctx.lineTo(w, y);
+          ctx.arc(vanishingX, sunY, sunRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(vanishingX, sunY, sunRadius, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.shadowBlur = 0;
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.globalAlpha = 0.78;
+          for (let stripe = 0; stripe < 8; stripe++) {
+            const stripeY = sunY + sunRadius * (0.08 + stripe * 0.105);
+            const stripeHeight = 1.5 + stripe * 1.2;
+            ctx.fillRect(vanishingX - sunRadius, stripeY, sunRadius * 2, stripeHeight);
           }
-          const gridLines = eco ? 8 : 14;
-          for (let line = 0; line <= gridLines; line++) {
-            const x = w * line / gridLines;
-            ctx.moveTo(w / 2 + (x - w / 2) * 0.16, h * 0.75);
-            ctx.lineTo(x, h);
-          }
+          ctx.restore();
+
+          ctx.globalAlpha = gridAlpha * 0.75;
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#17142f';
+          ctx.beginPath();
+          ctx.moveTo(0, horizonY);
+          ctx.lineTo(w * 0.08, horizonY - h * 0.07);
+          ctx.lineTo(w * 0.16, horizonY - h * 0.025);
+          ctx.lineTo(w * 0.24, horizonY - h * 0.105);
+          ctx.lineTo(w * 0.32, horizonY - h * 0.015);
+          ctx.lineTo(w * 0.37, horizonY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(w, horizonY);
+          ctx.lineTo(w * 0.92, horizonY - h * 0.06);
+          ctx.lineTo(w * 0.84, horizonY - h * 0.02);
+          ctx.lineTo(w * 0.77, horizonY - h * 0.09);
+          ctx.lineTo(w * 0.69, horizonY - h * 0.025);
+          ctx.lineTo(w * 0.64, horizonY);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.globalAlpha = gridAlpha * 0.7;
+          ctx.shadowColor = '#fb7185';
+          ctx.shadowBlur = 16 + audioMotion * 8 + this.sunGlowLevel * 8;
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, horizonY);
+          ctx.lineTo(w, horizonY);
           ctx.stroke();
+
+          ctx.lineWidth = 1 + audioMotion * 0.5;
+          ctx.shadowColor = '#f472b6';
+          const rows = 16;
+          for (let row = 0; row < rows; row++) {
+            const depth = (row / rows + this.gridPhase) % 1;
+            const y = horizonY + Math.pow(depth, 1.9) * (h - horizonY);
+            const nearSun = Math.exp(-depth * 4);
+            ctx.shadowBlur = 5 + audioMotion * 5 + nearSun * 24;
+            ctx.globalAlpha = gridAlpha * (0.28 + depth * 0.5 + nearSun * 0.12);
+            ctx.strokeStyle = row % 4 === 0 ? '#f0abfc' : '#e879f9';
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+
+          ctx.shadowColor = '#22d3ee';
+          ctx.shadowBlur = 6 + audioMotion * 6;
+          const columns = 22;
+          for (let column = 0; column <= columns; column++) {
+            const edge = column / columns;
+            const spread = Math.abs(edge - 0.5) * 2;
+            ctx.globalAlpha = gridAlpha * (0.35 + spread * 0.38);
+            ctx.strokeStyle = column % 2 === 0 ? '#67e8f9' : '#818cf8';
+            ctx.beginPath();
+            ctx.moveTo(vanishingX, horizonY);
+            ctx.lineTo(w * edge, h);
+            ctx.stroke();
+          }
+
+          ctx.shadowBlur = 0;
           ctx.globalAlpha = 1;
         }
 
@@ -1063,7 +1530,7 @@
         this.settings = new VisualizerSettings();
         this.renderer = new VisualizerRenderer(canvas);
         this.renderer.resize(this.settings.values.resolution);
-        this.capture = new AudioCaptureService();
+        this.capture = new AudioCaptureService(document.getElementById('localMusic'));
         this.analyzer = null;
         this.frameId = 0;
         this.lastFrame = 0;
@@ -1128,7 +1595,7 @@
         if (name === 'quality' && this.analyzer) this.analyzer.setQuality(value);
         refreshVisualizerStatus();
       }
-      destroy() { this.stopLoop(); this.capture.stop(); this.analyzer = null; }
+      destroy() { this.stopLoop(); this.capture.destroy(); this.analyzer = null; }
     }
 
     const visualizer = new AudioVisualizer(document.getElementById('visualizer'));
@@ -1140,18 +1607,13 @@
     viz('vizOpacity').value = vizSettings.opacity;
     viz('vizResolution').value = vizSettings.resolution;
     viz('vizFps').value = String(vizSettings.fps);
-    viz('vizAutoMic').checked = vizSettings.autoMic;
     function refreshVisualizerStatus(message) {
       const current = visualizer.settings.values;
-      const sourceName = visualizer.analyzer ? (current.source === 'screen' ? 'Tab/screen audio' : 'Microphone') : 'No audio';
+      const sourceName = !current.enabled ? 'Visualizer off'
+        : current.source === 'file'
+          ? (visualizer.analyzer ? `Local MP3${viz('localMusic').paused ? ' · paused' : ' audio'}` : 'Local MP3 · press play')
+          : visualizer.analyzer ? (current.source === 'screen' ? 'Tab/screen audio' : 'Microphone') : 'No audio';
       viz('visualizerStatus').textContent = message || `${current.quality.toUpperCase()} · ${current.resolution}p · ${current.fps} FPS target (actual ${visualizer.actualFps || '—'}) · ${sourceName}`;
-      viz('audioStop').disabled = !visualizer.analyzer;
-    }
-    function selectQuality(quality) {
-      viz('qualityEco').classList.toggle('active', quality === 'eco');
-      viz('qualityUltra').classList.toggle('active', quality === 'ultra');
-      viz('qualityEco').setAttribute('aria-pressed', String(quality === 'eco'));
-      viz('qualityUltra').setAttribute('aria-pressed', String(quality === 'ultra'));
     }
     const effectButtons = {
       spectrum: viz('effectSpectrum'),
@@ -1168,81 +1630,63 @@
     }
     function selectAudioSource(source) {
       if (visualizer.settings.values.source !== source && visualizer.analyzer) visualizer.stopAudio();
-      if (source !== 'mic' && visualizer.settings.values.autoMic) {
-        visualizer.set('autoMic', false);
-        viz('vizAutoMic').checked = false;
-      }
       visualizer.set('source', source);
+      viz('audioFile').classList.toggle('active', source === 'file');
       viz('audioScreen').classList.toggle('active', source === 'screen');
       viz('audioMic').classList.toggle('active', source === 'mic');
+      viz('audioFile').setAttribute('aria-pressed', String(source === 'file'));
       viz('audioScreen').setAttribute('aria-pressed', String(source === 'screen'));
       viz('audioMic').setAttribute('aria-pressed', String(source === 'mic'));
     }
-    selectQuality(vizSettings.quality);
+    async function chooseAudioSource(source) {
+      const changed = vizSettings.source !== source;
+      selectAudioSource(source);
+      if (!vizSettings.enabled) {
+        refreshVisualizerStatus('Enable the visualizer to start audio capture.');
+        return;
+      }
+      if (source === 'file' && viz('localMusic').paused) {
+        refreshVisualizerStatus('Press play on the local MP3 to visualize its audio.');
+        return;
+      }
+      if (!changed && visualizer.analyzer) return;
+      try { await visualizer.startAudio(); }
+      catch (error) { refreshVisualizerStatus(error.message || `${source === 'mic' ? 'Microphone' : 'Tab/screen'} audio capture failed.`); }
+    }
     selectEffect(vizSettings.effect);
-    selectAudioSource(vizSettings.autoMic ? 'mic' : vizSettings.source);
+    selectAudioSource(vizSettings.source);
     Object.entries(effectButtons).forEach(([effect, button]) => {
       button.addEventListener('click', () => selectEffect(effect));
     });
     viz('vizEnabled').addEventListener('change', async e => {
       visualizer.set('enabled', e.target.checked);
-      if (e.target.checked && vizSettings.autoMic && !visualizer.analyzer) {
+      if (e.target.checked && !visualizer.analyzer) {
+        if (vizSettings.source === 'file' && viz('localMusic').paused) {
+          refreshVisualizerStatus('Press play on the local MP3 to visualize its audio.');
+          return;
+        }
         try { await visualizer.startAudio(); }
-        catch (error) { refreshVisualizerStatus(error.message || 'Auto-start microphone failed.'); }
+        catch (error) { refreshVisualizerStatus(error.message || 'Audio capture failed.'); }
       }
     });
-    viz('qualityEco').addEventListener('click', () => {
-      visualizer.set('quality', 'eco'); visualizer.set('resolution', '720'); visualizer.set('fps', 30);
-      viz('vizResolution').value = '720'; viz('vizFps').value = '30'; selectQuality('eco');
-    });
-    viz('qualityUltra').addEventListener('click', () => {
-      visualizer.set('quality', 'ultra'); visualizer.set('resolution', '1080'); visualizer.set('fps', 144);
-      viz('vizResolution').value = '1080'; viz('vizFps').value = '144'; selectQuality('ultra');
-    });
-    viz('audioScreen').addEventListener('click', () => selectAudioSource('screen'));
-    viz('audioMic').addEventListener('click', () => selectAudioSource('mic'));
-    viz('vizAutoMic').addEventListener('change', async e => {
-      if (!e.target.checked) {
-        visualizer.set('autoMic', false);
-        if (visualizer.settings.values.source === 'mic') visualizer.stopAudio();
-        return;
-      }
-      selectAudioSource('mic');
-      if (!visualizer.settings.values.enabled) {
-        visualizer.set('autoMic', true);
-        refreshVisualizerStatus('Auto-start microphone will begin when the visualizer is enabled.');
-        return;
-      }
-      try {
-        await visualizer.startAudio();
-        visualizer.set('autoMic', true);
-        refreshVisualizerStatus('Auto-start microphone enabled. Play music through speakers.');
-      } catch (error) {
-        e.target.checked = false;
-        visualizer.set('autoMic', false);
-        refreshVisualizerStatus(error.message || 'Microphone capture failed.');
-      }
-    });
-    viz('audioStart').addEventListener('click', async () => {
+    viz('audioFile').addEventListener('click', () => chooseAudioSource('file'));
+    viz('audioScreen').addEventListener('click', () => chooseAudioSource('screen'));
+    viz('audioMic').addEventListener('click', () => chooseAudioSource('mic'));
+    viz('localMusic').addEventListener('play', async () => {
+      refreshVisualizerStatus();
+      if (!vizSettings.enabled || vizSettings.source !== 'file' || visualizer.analyzer) return;
       try { await visualizer.startAudio(); }
-      catch (error) { refreshVisualizerStatus(error.message || 'Audio capture failed.'); }
+      catch (error) { refreshVisualizerStatus(error.message || 'Local MP3 audio analysis failed.'); }
     });
-    viz('audioStop').addEventListener('click', () => {
-      viz('vizAutoMic').checked = false;
-      visualizer.set('autoMic', false);
-      visualizer.stopAudio();
-    });
+    viz('localMusic').addEventListener('pause', () => refreshVisualizerStatus());
+    viz('localMusic').addEventListener('ended', () => refreshVisualizerStatus());
+    viz('localMusic').addEventListener('error', () => refreshVisualizerStatus('The local MP3 could not be loaded.'));
     viz('vizIntensity').addEventListener('input', e => visualizer.set('intensity', Number(e.target.value)));
     viz('vizSensitivity').addEventListener('input', e => visualizer.set('sensitivity', Number(e.target.value)));
     viz('vizOpacity').addEventListener('input', e => visualizer.set('opacity', Number(e.target.value)));
     viz('vizResolution').addEventListener('change', e => visualizer.set('resolution', e.target.value));
     viz('vizFps').addEventListener('change', e => visualizer.set('fps', Number(e.target.value)));
     refreshVisualizerStatus();
-    if (vizSettings.autoMic && vizSettings.enabled) {
-      visualizer.startAudio().catch(error => {
-        refreshVisualizerStatus(error.message || 'Auto-start microphone failed. Check microphone permission.');
-      });
-    }
   </script>
 </body>
 </html>

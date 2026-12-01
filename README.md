@@ -1,20 +1,27 @@
 # Pong 👍
-CLICK AQUI PARA JUGAR 👍 https://fabry01000011.github.io/PONG-/
 
 Juego de Pong ligero para navegador, construido con HTML, CSS y JavaScript vanilla. No necesita dependencias ni proceso de build.
 
+## Jugar
+
+[Abrir Pong en GitHub Pages](https://fabry01000011.github.io/PONG-/)
+
 ## Ejecutar
 
-Abre `PONG.html` directamente en un navegador moderno. También puedes alojarlo como sitio estático.
+Descarga o clona el repositorio completo y abre `PONG.html` en un navegador moderno. Mantén [1 Hour Skrillex.mp3](./1%20Hour%20Skrillex.mp3) en la misma carpeta que `PONG.html`; el reproductor integrado lo usa como fuente principal de música y del visualizador.
 
 ## Controles
 
 - Jugador 1: `W` / `S`.
 - Jugador 2: `↑` / `↓` o `I` / `K`.
+- Tiro fuerte: `D` para P1; `J` o `←` para P2.
 - Pausa: `Space`.
-- Reinicio: pulsa `R` y vuelve a pulsar `R` para confirmar; `Esc` cancela.
-- Pantalla completa: `F` o el botón de fullscreen en Settings.
+- Reinicio: pulsa `R` y vuelve a pulsar `R` para confirmar; `Esc` abre o cierra la selección de modo. Si hay un reinicio pendiente, `Esc` lo cancela; en el menú flotante, primero lo cierra.
+- Pantalla completa: `F` o el botón de fullscreen en MENU.
 - Móvil: arrastra tu lado de la cancha para mover la paleta. En orientación vertical, la cancha se gira para ocupar la pantalla.
+- Antes de jugar, selecciona el modo y pulsa **Start game** en la cancha. El título se oculta en pantalla completa.
+
+En pantallas de escritorio, la cancha ocupa el área principal y MENU queda fijo a la izquierda. El botón flotante MENU aparece solo en móviles y en pantalla completa. El menú agrupa la información, los ajustes de juego y los visuales en secciones desplegables.
 
 ## Modos
 
@@ -26,15 +33,22 @@ Las partidas son al mejor de 5 o al mejor de 7 juegos. Cada juego se disputa a 5
 
 ## Ajustes y power-ups
 
-En Settings puedes cambiar el modo, el formato de partida, la dificultad, la velocidad y el tamaño de la pelota.
+En **Gameplay setting** puedes cambiar el formato de partida, la dificultad, la velocidad y el tamaño de la pelota; los cambios se aplican al iniciar o reiniciar la partida. **Large** es un 50% mayor. **Info** reúne los controles y power-ups; **Ranking** muestra el resultado más reciente para cada combinación de modo, dificultad, velocidad y tamaño; **Visual setting** contiene la música y el visualizador.
 
-En Settings también puedes reproducir la playlist integrada de YouTube Music. Para evitar configurar la captura en cada visita, activa **Auto-start microphone** y concede permiso al micrófono; el sonido debe salir por los altavoces (no se detecta con auriculares). La captura directa de audio de pestaña sigue requiriendo compartirla manualmente en cada visita por las restricciones del navegador.
+El visualizador usa **Pulse** y calidad **ULTRA** (1080p / 144 FPS por defecto), con **Intensity 1.2** y **Sensitivity 0.8** calibradas para el MP3 local. **Grid** dibuja un sol sunset con franjas y resplandor reactivo a la música; las líneas cercanas al sol tienen un brillo difuminado y la retícula synthwave en perspectiva se desplaza hacia el jugador. La fuente principal es el archivo local [1 Hour Skrillex.mp3](./1%20Hour%20Skrillex.mp3): pulsa **Play** en el reproductor para escuchar y analizarlo. **Tab / screen** y el micrófono están disponibles como fuentes alternativas; al elegir **Tab / screen** se abre el selector del navegador y debes habilitar compartir el audio de la pestaña. Desactivar el visualizador detiene el análisis, pero no la reproducción del MP3.
+
+La playlist integrada de YouTube Music se encuentra plegada como opción secundaria en **Visual setting**.
 
 Cada punto concedido añade un segmento a la carga del jugador, hasta seis. Cada power-up consume dos segmentos:
 
 - **SLOW** dura 10 segundos y reduce la velocidad solo mientras el balón se acerca a la paleta afectada; tras el rebote vuelve a la velocidad normal.
-- P1: `Z` / `1` BIG, `X` / `2` SLOW, `C` / `3` MINI.
-- P2: `7` BIG, `8` SLOW, `9` MINI.
-- Two Hands: `Z` / `1` BIG y `X` / `2` SLOW afectan a ambas paletas; cada cuatro golpes añade un segmento.
+- **STRONG** consume dos segmentos y potencia un 50% el próximo tiro del jugador; la paleta brilla hasta golpear y la velocidad vuelve a la normal cuando el rival defiende.
+- P1: `Z` / `1` BIG, `X` / `2` SLOW, `C` / `3` MINI, `D` STRONG.
+- P2: `7` BIG, `8` SLOW, `9` MINI, `J` / `←` STRONG.
+- Two Hands: `Z` / `1` BIG y `X` / `2` SLOW afectan a ambas paletas; `D` arma STRONG para P1 y `J` / `←` para P2; cada cuatro golpes añade un segmento.
 
-Los récords se guardan localmente en el navegador mediante `localStorage`.
+Los récords y el ranking se guardan localmente en el navegador mediante `localStorage`.
+
+## Publicar con GitHub Pages
+
+GitHub Pages publica automáticamente la rama `main` desde la carpeta raíz. La portada redirige al juego en `PONG.html`. Sitio publicado: [fabry01000011.github.io/PONG-](https://fabry01000011.github.io/PONG-/).
