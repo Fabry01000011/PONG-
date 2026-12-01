@@ -851,7 +851,7 @@
         }
         const rawBass = bassCount ? bass / bassCount : 0;
         const responsiveBass = Math.min(1, rawBass * sensitivity);
-        this.bassPeak = responsiveBass > 0.22 && responsiveBass - this.previousBass > 0.035;
+        this.bassPeak = responsiveBass > 0.16 && responsiveBass - this.previousBass > 0.02;
         this.previousBass = responsiveBass;
         const rawMid = midCount ? mid / midCount : 0;
         const rawTreble = trebleCount ? treble / trebleCount : 0;
@@ -974,8 +974,8 @@
 
         if (showGrid) {
           ctx.globalAlpha = settings.opacity;
-          ctx.strokeStyle = `rgba(103,232,179,${0.04 + bass * 0.07})`;
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = `rgba(103,232,179,${0.22 + bass * 0.32 + mid * 0.1})`;
+          ctx.lineWidth = eco ? 1.4 : 1.8;
           ctx.beginPath();
           for (let row = 0; row < 4; row++) {
             const y = h * (0.78 + row * 0.07 + bass * 0.012);
@@ -997,7 +997,7 @@
           for (let i = 0; i < this.rings.length; i++) {
             const life = this.rings[i];
             if (life <= 0) continue;
-            ctx.globalAlpha = settings.opacity * life * (eco ? 0.12 : 0.2) * settings.intensity;
+            ctx.globalAlpha = settings.opacity * life * (eco ? 0.55 : 0.65) * settings.intensity;
             ctx.beginPath();
             ctx.arc((1 - life) * w, h / 2, 8 + (1 - life) * h * 0.18, 0, Math.PI * 2);
             ctx.stroke();
