@@ -1009,6 +1009,7 @@
         if (showSpectrum) {
           const count = eco ? 28 : 64;
           const gap = 2, barWidth = Math.max(1, (w - gap * (count - 1)) / count);
+          ctx.shadowBlur = eco ? 12 : 18;
           for (let i = 0; i < count; i++) {
             const idleLevel = 0.06 + (0.5 + 0.5 * Math.sin(idlePhase * (1.2 + i * 0.01) + i * 0.53)) * 0.13;
             let spectrumValue = idleLevel;
@@ -1023,11 +1024,13 @@
             const value = spectrumValue * settings.sensitivity * settings.intensity;
             const barHeight = 4 + value * h * (eco ? 0.11 : 0.14);
             ctx.fillStyle = i % 3 === 0 ? '#67e8b3' : i % 3 === 1 ? '#60a5fa' : '#c084fc';
+            ctx.shadowColor = ctx.fillStyle;
             ctx.globalAlpha = settings.opacity * (analyzer ? 0.2 + value * 0.42 + treble * 0.12 : 0.42 + value * 0.32);
             const x = i * (barWidth + gap);
             ctx.fillRect(x, 0, barWidth, barHeight);
             ctx.fillRect(x, h - barHeight, barWidth, barHeight);
           }
+          ctx.shadowBlur = 0;
           ctx.globalAlpha = 1;
         }
 
