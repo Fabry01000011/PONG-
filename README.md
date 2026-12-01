@@ -1,4 +1,5 @@
 # Pong 👍
+CLICK AQUI PARA JUGAR 👍 https://fabry01000011.github.io/PONG-/
 
 Juego de Pong ligero para navegador, construido con HTML, CSS y JavaScript vanilla. No necesita dependencias ni proceso de build.
 
@@ -37,9 +38,3 @@ Cada punto concedido añade un segmento a la carga del jugador, hasta seis. Cada
 - Two Hands: `Z` / `1` BIG y `X` / `2` SLOW afectan a ambas paletas; cada cuatro golpes añade un segmento.
 
 Los récords se guardan localmente en el navegador mediante `localStorage`.
-
-## Publicar con GitHub Pages
-
-GitHub Pages publica automáticamente la rama `main` desde la carpeta raíz. La portada redirige al juego en `PONG.html`.
-
-https://fabry01000011.github.io/PONG-/
