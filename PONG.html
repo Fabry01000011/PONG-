@@ -245,7 +245,7 @@
       <button id="audioStop" type="button" disabled>Stop audio</button>
       <label>Intensity <input id="vizIntensity" type="range" min="0" max="2" step="0.1" value="1"></label>
       <label>Sensitivity <input id="vizSensitivity" type="range" min="0.5" max="3" step="0.1" value="1.6"></label>
-      <label>Background opacity <input id="vizOpacity" type="range" min="0" max="1" step="0.05" value="0.45"></label>
+      <label>Effect opacity <input id="vizOpacity" type="range" min="0" max="1" step="0.05" value="0.25"></label>
       <label>Resolution <select id="vizResolution"><option value="720">720p</option><option value="1080">1080p</option></select></label>
       <label>Target FPS <select id="vizFps"><option>30</option><option>60</option><option>120</option><option>144</option></select></label>
       <p id="visualizerStatus" aria-live="polite">ECO · 720p · 30 FPS target · No audio</p>
@@ -797,8 +797,12 @@
 
     class VisualizerSettings {
       constructor() {
-        const defaults = { enabled: true, quality: 'eco', source: 'screen', effect: 'full', intensity: 1, sensitivity: 1.6, opacity: 0.45, resolution: '720', fps: 30 };
-        try { this.values = { ...defaults, ...JSON.parse(localStorage.getItem('pong-visualizer-settings') || '{}') }; }
+        const defaults = { enabled: true, quality: 'eco', source: 'screen', effect: 'full', intensity: 1, sensitivity: 1.6, opacity: 0.25, resolution: '720', fps: 30 };
+        try {
+          const saved = JSON.parse(localStorage.getItem('pong-visualizer-settings') || '{}');
+          this.values = { ...defaults, ...saved };
+          if (Number(saved.opacity) === 0.45) this.values.opacity = defaults.opacity;
+        }
         catch { this.values = { ...defaults }; }
         this.values.enabled = this.values.enabled !== false;
         if (!['eco', 'ultra'].includes(this.values.quality)) this.values.quality = 'eco';
@@ -920,7 +924,7 @@
           this.canvas.height / Math.max(1, rect.height), 0, 0);
         this.width = rect.width;
         this.height = rect.height;
-        this.gradient = this.ctx.createLinearGradient(0, 0, rect.width, rect.height);
+        this.gradient = this.ctx.createLinearGradient(0, 0, rect.width, 0);
         this.gradient.addColorStop(0, '#10251f');
         this.gradient.addColorStop(0.5, '#141923');
         this.gradient.addColorStop(1, '#21172b');
@@ -948,13 +952,19 @@
           const gap = 2, barWidth = Math.max(1, (w - gap * (count - 1)) / count);
           for (let i = 0; i < count; i++) {
             const idleLevel = 0.06 + (0.5 + 0.5 * Math.sin(idlePhase * (1.2 + i * 0.01) + i * 0.53)) * 0.13;
-            const spectrumValue = analyzer
-              ? analyzer.spectrum[Math.min(analyzer.spectrum.length - 1, Math.floor((i + 1) / count * analyzer.spectrum.length))] / 255
-              : idleLevel;
+            let spectrumValue = idleLevel;
+            if (analyzer) {
+              const maxFrequency = Math.min(16000, analyzer.context.sampleRate / 2);
+              const frequency = 20 * (maxFrequency / 20) ** ((i + 0.5) / count);
+              const bin = Math.min(analyzer.spectrum.length - 1, Math.round(
+                frequency / (analyzer.context.sampleRate / analyzer.node.fftSize)
+              ));
+              spectrumValue = analyzer.spectrum[bin] / 255;
+            }
             const value = spectrumValue * settings.sensitivity * settings.intensity;
             const barHeight = 4 + value * h * (eco ? 0.11 : 0.14);
             ctx.fillStyle = i % 3 === 0 ? '#67e8b3' : i % 3 === 1 ? '#60a5fa' : '#c084fc';
-            ctx.globalAlpha = analyzer ? 0.2 + value * 0.42 + treble * 0.12 : 0.42 + value * 0.32;
+            ctx.globalAlpha = settings.opacity * (analyzer ? 0.2 + value * 0.42 + treble * 0.12 : 0.42 + value * 0.32);
             const x = i * (barWidth + gap);
             ctx.fillRect(x, 0, barWidth, barHeight);
             ctx.fillRect(x, h - barHeight, barWidth, barHeight);
@@ -963,6 +973,7 @@
         }
 
         if (showGrid) {
+          ctx.globalAlpha = settings.opacity;
           ctx.strokeStyle = `rgba(103,232,179,${0.04 + bass * 0.07})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -977,6 +988,7 @@
             ctx.lineTo(x, h);
           }
           ctx.stroke();
+          ctx.globalAlpha = 1;
         }
 
         if (showPulse) {
@@ -985,9 +997,9 @@
           for (let i = 0; i < this.rings.length; i++) {
             const life = this.rings[i];
             if (life <= 0) continue;
-            ctx.globalAlpha = life * (eco ? 0.12 : 0.2) * settings.intensity;
+            ctx.globalAlpha = settings.opacity * life * (eco ? 0.12 : 0.2) * settings.intensity;
             ctx.beginPath();
-            ctx.arc(w / 2, h / 2, 8 + (1 - life) * Math.min(w, h) * 0.28, 0, Math.PI * 2);
+            ctx.arc((1 - life) * w, h / 2, 8 + (1 - life) * h * 0.18, 0, Math.PI * 2);
             ctx.stroke();
             this.rings[i] = Math.max(0, life - (eco ? 0.035 : 0.02));
           }
