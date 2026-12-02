@@ -18,7 +18,7 @@ Descarga o clona el repositorio completo y abre `PONG.html` en un navegador mode
 - Pausa: `Space`.
 - Reinicio: pulsa `R` y vuelve a pulsar `R` para confirmar; `Esc` abre o cierra la selección de modo. Si hay un reinicio pendiente, `Esc` lo cancela; en el menú flotante, primero lo cierra.
 - Pantalla completa: `F` o el botón de fullscreen en MENU.
-- Móvil: elige el modo en MENU y toca la cancha para iniciar, reanudar o volver a jugar; arrastra tu lado para mover la paleta. Los power-ups disponibles aparecen como botones flotantes. En orientación vertical, la cancha se gira para ocupar la pantalla.
+- Móvil: elige el modo en MENU y toca la cancha para iniciar, reanudar o volver a jugar; arrastra tu lado para mover la paleta. La cancha y los textos se mantienen en horizontal; los power-ups cargados aparecen como botones circulares flotantes y semitransparentes, apartados de las paletas. El botón Retry dentro de MENU reinicia la partida y vuelve al juego.
 - Antes de jugar, selecciona el modo y pulsa **Start game** en la cancha. El título se oculta en pantalla completa.
 
 En pantallas de escritorio, la cancha ocupa el área principal y MENU queda fijo a la izquierda. El botón flotante MENU aparece solo en móviles y en pantalla completa. El menú agrupa la información, los ajustes de juego y los visuales en secciones desplegables.
@@ -35,7 +35,7 @@ Las partidas son al mejor de 5 o al mejor de 7 juegos. Cada juego se disputa a 5
 
 ## Ajustes y power-ups
 
-En **Gameplay setting** puedes cambiar el formato de partida, la dificultad, la velocidad y el tamaño de la pelota; los cambios se aplican al iniciar o reiniciar la partida. **Large** es un 50% mayor. **Info** reúne los controles y power-ups; **Ranking** muestra el resultado más reciente para cada combinación de modo, dificultad, velocidad y tamaño; **Visual setting** contiene la música y el visualizador.
+En **Gameplay setting** puedes cambiar el formato de partida, la dificultad, la velocidad y el tamaño de la pelota; los cambios se aplican al iniciar o reiniciar la partida. Cada velocidad (Lenta, Normal y Rápida) tiene su propio rango mínimo y máximo, y la pelota acelera suavemente entre ambos al rebotar en las paletas. **Large** es un 50% mayor. **Info** reúne los controles y power-ups; **Ranking** muestra el resultado más reciente para cada combinación de modo, dificultad, velocidad y tamaño; **Visual setting** contiene la música y el visualizador.
 
 El visualizador usa **Pulse** y calidad **ULTRA** (1080p / 144 FPS por defecto en escritorio; 720p / 60 FPS en móvil), con **Intensity 1.2** y **Sensitivity 0.8** calibradas para el MP3 local. **Grid** dibuja un sol sunset con franjas y resplandor reactivo a la música; las líneas cercanas al sol tienen un brillo difuminado y la retícula synthwave en perspectiva se desplaza hacia el jugador. La fuente principal es el archivo local [1 Hour Skrillex.mp3](./1%20Hour%20Skrillex.mp3): pulsa **Play** en el reproductor para escuchar y analizarlo. Si aún no se ha pausado manualmente, el MP3 comienza automáticamente al terminar la cuenta regresiva de la primera partida. **Tab / screen** y el micrófono están disponibles como fuentes alternativas; al elegir **Tab / screen** se abre el selector del navegador y debes habilitar compartir el audio de la pestaña. Desactivar el visualizador detiene el análisis, pero no la reproducción del MP3.
 

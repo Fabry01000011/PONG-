@@ -15,7 +15,7 @@
     body.fullscreen main { width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; }
     body.fullscreen h1 { display: none; }
     body.fullscreen canvas { width: 100vw; height: auto; min-height: 0; flex: 1; aspect-ratio: auto; border: 0; border-radius: 0; }
-    @media (orientation: portrait) and (max-width: 767px) {
+    @media (orientation: portrait) and (max-width: 767px), (orientation: portrait) and (hover: none) and (pointer: coarse) {
       body { display: block; min-height: 100dvh; overflow: hidden; }
       main, body.fullscreen main {
         position: fixed; top: 50%; left: 50%; width: 100dvh; height: 100vw;
@@ -27,8 +27,6 @@
         width: 100%; height: 100%; min-height: 0; flex: 1; aspect-ratio: auto;
         border: 0; border-radius: 0;
       }
-      #controlsToggle { right: 12px; bottom: 12px; }
-      #controlsPanel { right: 12px; bottom: 62px; max-height: min(75dvh, 620px); overflow-y: auto; }
     }
     #controlsToggle, #controlsPanel button, .gameModeOverlay button { border: 1px solid #343943; border-radius: 6px; background: #171a20; color: #f3f4f6; padding: 8px 12px; cursor: pointer; }
     #controlsToggle { position: fixed; right: 18px; bottom: 18px; z-index: 5; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px #0006; }
@@ -80,14 +78,23 @@
     #recordStatus { color: #9da3ae !important; }
     #fullscreen { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; }
     .fullscreenIcon { color: #67e8b3; font-size: 1rem; }
-    .touchPowerControls { display: none; position: fixed; z-index: 4; right: 7px; bottom: max(8px, env(safe-area-inset-bottom)); left: 7px; height: 0; pointer-events: none; }
-    .touchPowerControls[hidden], .touchPowerGroup[hidden] { display: none !important; }
-    .touchPowerGroup { position: absolute; bottom: 0; display: grid; grid-template-columns: 1fr; gap: 3px; width: min(35vw, 158px); padding: 4px; border: 1px solid #56616b; border-radius: 8px; background: rgba(16, 18, 22, .58); pointer-events: auto; }
-    .touchPowerGroupP1 { left: 0; }
-    .touchPowerGroupP2 { right: 0; }
-    .touchPowerPlayer { color: #a8f3d4; font-size: .55rem; font-weight: 700; text-align: center; }
-    .touchPowerButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
-    .touchPowerButton { min-width: 0; min-height: 34px; padding: 4px 3px; border: 1px solid #52625d; border-radius: 5px; background: rgba(23, 26, 32, .88); color: #d7f9ec; font: 700 .56rem system-ui, sans-serif; opacity: .58; touch-action: manipulation; }
+    .touchPowerControls { display: none; position: fixed; z-index: 4; inset: 0; pointer-events: none; }
+    .touchPowerControls[hidden], .touchPowerGroup[hidden], .touchPowerButton[hidden] { display: none !important; }
+    .touchPowerGroup, .touchPowerButtons { display: contents; }
+    .touchPowerPlayer { display: none; }
+    .touchPowerButton { position: fixed; display: grid; place-items: center; width: 54px; height: 54px; min-width: 54px; min-height: 54px; padding: 4px; border: 1px solid rgba(126, 238, 205, .64); border-radius: 50%; background: rgba(16, 22, 24, .65); color: #d7f9ec; font: 700 .58rem system-ui, sans-serif; opacity: .72; box-shadow: 0 3px 14px rgba(0, 0, 0, .28); backdrop-filter: blur(3px); pointer-events: auto; touch-action: manipulation; }
+    .touchPowerButton[data-side="0"][data-power="big"] { left: max(58px, calc(env(safe-area-inset-left, 0px) + 48px)); top: 14%; }
+    .touchPowerButton[data-side="0"][data-power="slow"] { left: max(58px, calc(env(safe-area-inset-left, 0px) + 48px)); top: 32%; }
+    .touchPowerButton[data-side="0"][data-power="mini"] { left: max(58px, calc(env(safe-area-inset-left, 0px) + 48px)); top: 50%; }
+    .touchPowerButton[data-side="0"][data-power="strong"] { left: max(58px, calc(env(safe-area-inset-left, 0px) + 48px)); top: 68%; }
+    .touchPowerButton[data-side="1"][data-power="big"] { right: max(58px, calc(env(safe-area-inset-right, 0px) + 48px)); top: 14%; }
+    .touchPowerButton[data-side="1"][data-power="slow"] { right: max(58px, calc(env(safe-area-inset-right, 0px) + 48px)); top: 32%; }
+    .touchPowerButton[data-side="1"][data-power="mini"] { right: max(58px, calc(env(safe-area-inset-right, 0px) + 48px)); top: 50%; }
+    .touchPowerButton[data-side="1"][data-power="strong"] { right: max(58px, calc(env(safe-area-inset-right, 0px) + 48px)); top: 68%; }
+    .mobileRestartButton { display: none; align-items: center; justify-content: center; min-height: 34px; padding: 6px 9px !important; border-color: rgba(126, 238, 205, .68) !important; background: #1d2927 !important; color: #d7f9ec !important; font: 600 .72rem/1 system-ui, sans-serif; white-space: nowrap; touch-action: manipulation; }
+    .mobileRestartButton[hidden] { display: none !important; }
+    .mobileRestartButton:not([hidden]) { display: inline-flex; }
+    .mobileRestartButton:active { background: rgba(38, 51, 47, .94) !important; }
     .touchPowerButton:active, .touchPowerButton[aria-pressed="true"] { border-color: #67e8b3; background: rgba(38, 51, 47, .94); opacity: .82; }
     .touchPowerButton:disabled { border-color: #343943; color: #89929f; opacity: .34; }
     @media (max-width: 420px) {
@@ -122,26 +129,36 @@
       from { opacity: 1; transform: translate(-50%, 0) scale(1); }
       to { opacity: 0; transform: translate(-50%, 8px) scale(.97); }
     }
-    @media (orientation: portrait) and (max-width: 767px) {
+    @media (orientation: portrait) and (max-width: 767px), (orientation: portrait) and (hover: none) and (pointer: coarse) {
       #controlsToggle {
         left: auto; right: max(10px, env(safe-area-inset-right)); top: 50%; bottom: auto;
-        transform: translateY(-50%);
+        transform: translateY(-50%) rotate(90deg);
       }
       #controlsPanel {
-        left: auto; right: calc(max(10px, env(safe-area-inset-right)) + 58px); top: 50%; bottom: auto;
-        width: min(360px, calc(100vw - 82px)); max-height: min(86dvh, 760px);
-        transform: translateY(-50%); transform-origin: right center;
+        left: 50%; right: auto; top: 50%; bottom: auto;
+        width: min(86dvh, 760px); max-height: min(86vw, 340px);
+        transform: translate(-50%, -50%) rotate(90deg); transform-origin: center;
       }
       #controlsPanel:not([hidden]):not(.is-closing) { animation-name: controls-open-portrait; }
       #controlsPanel.is-closing { animation-name: controls-close-portrait; }
+      .touchPowerButton { transform: rotate(90deg); }
+      .touchPowerButton:active, .touchPowerButton[aria-pressed="true"] { transform: rotate(90deg) scale(.96); }
+      .touchPowerButton[data-side="0"][data-power="big"] { left: 14%; right: auto; top: max(58px, calc(env(safe-area-inset-top, 0px) + 48px)); }
+      .touchPowerButton[data-side="0"][data-power="slow"] { left: 34%; right: auto; top: max(58px, calc(env(safe-area-inset-top, 0px) + 48px)); }
+      .touchPowerButton[data-side="0"][data-power="mini"] { left: 54%; right: auto; top: max(58px, calc(env(safe-area-inset-top, 0px) + 48px)); }
+      .touchPowerButton[data-side="0"][data-power="strong"] { left: 74%; right: auto; top: max(58px, calc(env(safe-area-inset-top, 0px) + 48px)); }
+      .touchPowerButton[data-side="1"][data-power="big"] { left: 14%; right: auto; top: auto; bottom: max(58px, calc(env(safe-area-inset-bottom, 0px) + 48px)); }
+      .touchPowerButton[data-side="1"][data-power="slow"] { left: 34%; right: auto; top: auto; bottom: max(58px, calc(env(safe-area-inset-bottom, 0px) + 48px)); }
+      .touchPowerButton[data-side="1"][data-power="mini"] { left: 54%; right: auto; top: auto; bottom: max(58px, calc(env(safe-area-inset-bottom, 0px) + 48px)); }
+      .touchPowerButton[data-side="1"][data-power="strong"] { left: 74%; right: auto; top: auto; bottom: max(58px, calc(env(safe-area-inset-bottom, 0px) + 48px)); }
     }
     @keyframes controls-open-portrait {
-      from { opacity: 0; transform: translate(8px, -50%) scale(.97); }
-      to { opacity: 1; transform: translate(0, -50%) scale(1); }
+      from { opacity: 0; transform: translate(-50%, -50%) rotate(90deg) scale(.97); }
+      to { opacity: 1; transform: translate(-50%, -50%) rotate(90deg) scale(1); }
     }
     @keyframes controls-close-portrait {
-      from { opacity: 1; transform: translate(0, -50%) scale(1); }
-      to { opacity: 0; transform: translate(8px, -50%) scale(.97); }
+      from { opacity: 1; transform: translate(-50%, -50%) rotate(90deg) scale(1); }
+      to { opacity: 0; transform: translate(-50%, -50%) rotate(90deg) scale(.97); }
     }
     @media (prefers-reduced-motion: reduce) {
       #controlsToggle, #controlsToggle .toggleIcon span { transition-duration: .01ms; }
@@ -209,7 +226,7 @@
     .musicAlternative { margin-top: 10px; padding: 8px 10px; border: 1px solid #303640; border-radius: 6px; background: #101216; }
     .musicAlternative > summary { color: #a8f3d4; font-size: .72rem; cursor: pointer; }
     .musicLink { display: inline-block; margin-top: 2px; color: #a8f3d4; font-size: .68rem; }
-    @media (orientation: portrait) and (max-width: 767px) {
+    @media (orientation: portrait) and (max-width: 767px), (orientation: portrait) and (hover: none) and (pointer: coarse) {
       main .arena { width: 100%; height: 100%; min-height: 0; flex: 1; aspect-ratio: auto; border-radius: 0; }
       main .arena canvas { width: 100%; height: 100%; min-height: 0; flex: none; border: 0; border-radius: 0; }
     }
@@ -262,6 +279,7 @@
       <div><p class="panelEyebrow">PONGLEX / MENU</p><h2 id="controlsTitle">MENU</h2></div>
       <div class="panelHeaderActions">
         <label class="languageControl" for="languageSelect"><span>Language</span><select id="languageSelect" aria-label="Language"><option value="en">English</option><option value="es">Español</option></select></label>
+        <button id="mobileRestartButton" class="mobileRestartButton" type="button" aria-label="Restart game" title="Restart game" hidden><span aria-hidden="true">↻</span> Retry</button>
         <button id="controlsClose" type="button" aria-label="Close menu" title="Close">×</button>
       </div>
     </header>
@@ -410,7 +428,7 @@
       <div id="touchPowerButtonsP2" class="touchPowerButtons"></div>
     </div>
   </div>
-hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="controlsPanel"><span class="toggleIcon" aria-hidden="true"><span></span><span></span><span></span></span><span class="toggleLabel">MENU</span></button>
+    <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="controlsPanel"><span class="toggleIcon" aria-hidden="true"><span></span><span></span><span></span></span><span class="toggleLabel">MENU</span></button>
   <footer class="creditFooter" aria-label="Developer credits">
     <span>by Fabricio Carol Developer</span>
     <a href="https://www.linkedin.com/in/fabricio-carol/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
@@ -512,6 +530,8 @@ hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" ari
       'LinkedIn profile': 'Perfil de LinkedIn',
       'GitHub profile': 'Perfil de GitHub',
       'Menu': 'Menú',
+      'Restart game': 'Reiniciar partida',
+      'Retry': 'Reintentar',
       'Visualizer off': 'Visualizador desactivado',
       'Local MP3 · paused': 'MP3 local · en pausa',
       'Local MP3 audio': 'Audio del MP3 local',
@@ -593,6 +613,9 @@ hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" ari
     }
     const touchLayoutQuery = matchMedia('(max-width: 767px), (hover: none) and (pointer: coarse)');
     function isTouchLayout() { return touchLayoutQuery.matches; }
+    function isPortraitTouchLayout() {
+      return matchMedia('(orientation: portrait) and ((max-width: 767px) or ((hover: none) and (pointer: coarse)))').matches;
+    }
     const canvas = document.querySelector('#game'), ctx = canvas.getContext('2d');
     const localMusic = document.querySelector('#localMusic');
     const powerStatus = document.querySelector('#powerStatus');
@@ -605,6 +628,7 @@ hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" ari
     const controlsPanel = document.querySelector('#controlsPanel');
     const controlsToggle = document.querySelector('#controlsToggle');
     const controlsClose = document.querySelector('#controlsClose');
+    const mobileRestartButton = document.querySelector('#mobileRestartButton');
     const gameModeOverlay = document.querySelector('#gameModeOverlay');
     if (isTouchLayout()) gameModeOverlay.hidden = true;
     const startGameButton = document.querySelector('#startGame');
@@ -698,7 +722,11 @@ hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" ari
       medium: { speed: 3.4, aimError: 36 },
       hard: { speed: 4.6, aimError: 8 }
     };
-    const speedSettings = { slow: 0.75, normal: 1, fast: 1.3 };
+    const speedSettings = {
+      slow: { start: BALL_BASE_SPEED * 0.75, min: BALL_BASE_SPEED * 0.68, max: BALL_BASE_SPEED * 1.125, acceleration: 0.16 },
+      normal: { start: BALL_BASE_SPEED, min: BALL_BASE_SPEED * 0.9, max: BALL_BASE_SPEED * 1.5, acceleration: 0.2 },
+      fast: { start: BALL_BASE_SPEED * 1.3, min: BALL_BASE_SPEED * 1.17, max: BALL_BASE_SPEED * 1.95, acceleration: 0.26 }
+    };
     function saveLocalRecord() {
       try { localStorage.setItem(recordKey, JSON.stringify(localRecord)); } catch { /* Keep playing if storage is unavailable. */ }
       updateRecordDisplay();
@@ -780,17 +808,30 @@ hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" ari
           : `P1 ${t('charge')}: ${powerCharges[0]}/6 ${t('segments')}`;
       syncTouchPowerButtons();
     }
+    function syncMobileRestartButton() {
+      mobileRestartButton.hidden = !isTouchLayout() || !gameStarted;
+    }
     function syncTouchPowerButtons() {
-      const visible = isTouchLayout() && gameStarted && !gameOver && !retryPrompt && !paused && controlsPanel.hidden;
+      syncMobileRestartButton();
+      let hasAvailablePower = false;
+      for (const { side, group, buttons } of touchPowerGroups) {
+        let groupHasAvailablePower = false;
+        buttons.querySelectorAll('button[data-power]').forEach(button => {
+          const type = button.dataset.power;
+          const chargeSide = gameMode === 'twoHands' ? 0 : side;
+          const strongReady = type === 'strong' && strongShotReady[side];
+          const charged = powerCharges[chargeSide] >= 2 && !strongReady;
+          button.hidden = !charged;
+          button.disabled = !charged;
+          button.setAttribute('aria-pressed', String(Boolean(strongReady)));
+          if (charged) groupHasAvailablePower = true;
+        });
+        group.hidden = !groupHasAvailablePower;
+        if (groupHasAvailablePower) hasAvailablePower = true;
+      }
+      const visible = isTouchLayout() && gameStarted && !gameOver && !retryPrompt && !paused &&
+        controlsPanel.hidden && hasAvailablePower;
       touchPowerControls.hidden = !visible;
-      touchPowerControls.querySelectorAll('button[data-power]').forEach(button => {
-        const side = Number(button.dataset.side);
-        const type = button.dataset.power;
-        const chargeSide = gameMode === 'twoHands' ? 0 : side;
-        const strongReady = type === 'strong' && strongShotReady[side];
-        button.disabled = powerCharges[chargeSide] < 2 || strongReady;
-        button.setAttribute('aria-pressed', String(Boolean(strongReady)));
-      });
     }
     function renderTouchPowerButtons() {
       const names = { big: 'BIG', slow: 'SLOW', mini: 'MINI', strong: 'STRONG' };
@@ -881,10 +922,12 @@ hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" ari
     }
     function bounceFromPaddle(paddleY, paddleHeight, direction, side) {
       triggerBallImpact('x');
+      const speedProfile = speedSettings[speedMode];
       const poweredShot = strongShotReady[side];
       const speed = poweredShot
-        ? BALL_BASE_SPEED * STRONG_SHOT_MULTIPLIER
-        : strongShotInFlight ? BALL_BASE_SPEED : Math.hypot(ball.vx, ball.vy);
+        ? Math.min(speedProfile.max, speedProfile.start * STRONG_SHOT_MULTIPLIER)
+        : strongShotInFlight ? speedProfile.start
+          : Math.max(speedProfile.min, Math.min(speedProfile.max, Math.hypot(ball.vx, ball.vy) + speedProfile.acceleration));
       const offset = Math.max(-1, Math.min(1,
         (ball.y - paddleY - paddleHeight / 2) / (paddleHeight / 2)
       ));
@@ -943,6 +986,7 @@ hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" ari
       retryPrompt = false;
       keys = {};
       gameModeOverlay.hidden = false;
+      syncTouchPowerButtons();
     }
     function closeGameModeSelection() {
       if (gameModeOverlay.hidden) return;
@@ -1040,8 +1084,9 @@ hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" ari
           serveCountdown -= delta;
           if (serveCountdown <= 0) {
             const serveAngle = (Math.random() * 2 - 1) * 0.35;
-            ball.vx = BALL_BASE_SPEED * serveDirection * Math.cos(serveAngle);
-            ball.vy = BALL_BASE_SPEED * Math.sin(serveAngle);
+            const serveSpeed = speedSettings[speedMode].start;
+            ball.vx = serveSpeed * serveDirection * Math.cos(serveAngle);
+            ball.vy = serveSpeed * Math.sin(serveAngle);
             serveWaiting = false;
             serveCountdown = null;
             startMusicAfterFirstServe();
@@ -1067,7 +1112,7 @@ hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" ari
         cpu = Math.max(0, Math.min(H - cpuHeight, cpu));
         const slowed = (ball.x < W / 2 && ball.vx < 0 && now < slowUntil[0]) ||
           (ball.x >= W / 2 && ball.vx > 0 && now < slowUntil[1]);
-        const motionScale = speedSettings[speedMode] * (slowed ? 0.45 : 1);
+        const motionScale = slowed ? 0.45 : 1;
         ball.x += ball.vx * motionScale; ball.y += ball.vy * motionScale;
         if (ball.y < ballRadius || ball.y > H - ballRadius) {
           ball.vy *= -1;
@@ -1279,14 +1324,14 @@ hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" ari
     function pointerSide(e) {
       if (gameMode === 'single') return 0;
       const rect = canvas.getBoundingClientRect();
-      if (matchMedia('(orientation: portrait) and (max-width: 767px)').matches) {
+      if (isPortraitTouchLayout()) {
         return e.clientY < rect.top + rect.height / 2 ? 0 : 1;
       }
       return e.clientX < rect.left + rect.width / 2 ? 0 : 1;
     }
     function movePaddleWithPointer(e, side) {
       const rect = canvas.getBoundingClientRect();
-      const isPortrait = matchMedia('(orientation: portrait) and (max-width: 767px)').matches;
+      const isPortrait = isPortraitTouchLayout();
       const normalizedY = isPortrait
         ? (rect.right - e.clientX) / rect.width
         : (e.clientY - rect.top) / rect.height;
@@ -1404,6 +1449,15 @@ hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" ari
       buttons.forEach(button => button.addEventListener('click', () => selectGameMode(mode)));
     });
     startGameButton.addEventListener('click', startGame);
+    mobileRestartButton.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!gameStarted) return;
+      reset();
+      startServe();
+      pausedBeforeControls = false;
+      closeControls();
+    });
     const matchButtons = {
       5: document.getElementById('bestOf5'),
       7: document.getElementById('bestOf7')
