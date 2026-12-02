@@ -38,6 +38,12 @@
     #controlsPanel { position: fixed; right: 18px; bottom: 68px; z-index: 5; width: min(420px, calc(100vw - 36px)); max-height: min(86dvh, 760px); overflow-y: auto; padding: 16px; border: 1px solid #343943; border-radius: 8px; background: #171a20; text-align: left; box-shadow: 0 16px 48px #000a; }
     #controlsPanel[hidden] { display: none; }
     .panelHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .panelHeaderActions { display: flex; align-items: center; gap: 8px; }
+    .languageControl { display: flex; align-items: center; gap: 5px; color: #9da3ae; font-size: .68rem; }
+    #languageSelect { width: 82px; padding: 6px; border: 1px solid #343943; border-radius: 5px; background: #101216; color: #f3f4f6; font: inherit; }
+    .mobileModeSelector { display: none; margin: 0 0 12px; padding: 10px; border: 1px solid #303640; border-radius: 6px; background: #13161b; }
+    .mobileModeSelector .sectionHeading { margin-bottom: 7px; }
+    .mobileModeSelector .panelNote { margin-bottom: 0; }
     .panelEyebrow { margin: 0 0 3px; color: #67e8b3; font-size: .65rem; font-weight: 700; }
     #controlsPanel h2 { margin: 0; font-size: 1.15rem; }
     #controlsPanel #controlsClose { width: 34px; height: 34px; padding: 0; border-radius: 5px; color: #9da3ae; font-size: 1.3rem; line-height: 1; }
@@ -74,6 +80,16 @@
     #recordStatus { color: #9da3ae !important; }
     #fullscreen { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; }
     .fullscreenIcon { color: #67e8b3; font-size: 1rem; }
+    .touchPowerControls { display: none; position: fixed; z-index: 4; right: 7px; bottom: max(8px, env(safe-area-inset-bottom)); left: 7px; height: 0; pointer-events: none; }
+    .touchPowerControls[hidden], .touchPowerGroup[hidden] { display: none !important; }
+    .touchPowerGroup { position: absolute; bottom: 0; display: grid; grid-template-columns: 1fr; gap: 3px; width: min(35vw, 158px); padding: 4px; border: 1px solid #56616b; border-radius: 8px; background: rgba(16, 18, 22, .58); pointer-events: auto; }
+    .touchPowerGroupP1 { left: 0; }
+    .touchPowerGroupP2 { right: 0; }
+    .touchPowerPlayer { color: #a8f3d4; font-size: .55rem; font-weight: 700; text-align: center; }
+    .touchPowerButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+    .touchPowerButton { min-width: 0; min-height: 34px; padding: 4px 3px; border: 1px solid #52625d; border-radius: 5px; background: rgba(23, 26, 32, .88); color: #d7f9ec; font: 700 .56rem system-ui, sans-serif; opacity: .58; touch-action: manipulation; }
+    .touchPowerButton:active, .touchPowerButton[aria-pressed="true"] { border-color: #67e8b3; background: rgba(38, 51, 47, .94); opacity: .82; }
+    .touchPowerButton:disabled { border-color: #343943; color: #89929f; opacity: .34; }
     @media (max-width: 420px) {
       #controlsPanel { right: 12px; bottom: 62px; width: calc(100vw - 24px); padding: 13px; }
       .controlCard { padding: 7px; gap: 6px; }
@@ -162,6 +178,11 @@
     .gameModeOverlay .startGameButton:hover { background: #285d49; }
     @media (max-width: 767px), (hover: none) and (pointer: coarse) {
       .creditFooter { display: none; }
+      .mobileModeSelector { display: block; }
+      #gameModeOverlay { display: none !important; }
+      #controlsToggle { width: 44px; min-width: 44px; padding: 0; gap: 0; }
+      #controlsToggle .toggleLabel { display: none; }
+      .touchPowerControls:not([hidden]) { display: block; }
       .panelCredits {
         display: flex; align-items: center; justify-content: center; gap: 10px;
         width: 100%; margin-top: 12px; padding-top: 10px;
@@ -220,7 +241,7 @@
 </head>
 <body>
   <main>
-    <h1><img class="brandLogo" src="PONGLEX-logo.png" width="1083" height="337" alt="PONGLEX"></h1>
+    <h1><img class="brandLogo" src="PONGLEX-logo.png" width="2172" height="724" alt="PONGLEX"></h1>
     <div class="arena">
       <canvas id="visualizer" aria-hidden="true"></canvas>
       <canvas id="game" aria-label="PONGLEX game"></canvas>
@@ -239,8 +260,20 @@
   <section id="controlsPanel" aria-labelledby="controlsTitle" hidden>
     <header class="panelHeader">
       <div><p class="panelEyebrow">PONGLEX / MENU</p><h2 id="controlsTitle">MENU</h2></div>
-      <button id="controlsClose" type="button" aria-label="Close menu" title="Close">×</button>
+      <div class="panelHeaderActions">
+        <label class="languageControl" for="languageSelect"><span>Language</span><select id="languageSelect" aria-label="Language"><option value="en">English</option><option value="es">Español</option></select></label>
+        <button id="controlsClose" type="button" aria-label="Close menu" title="Close">×</button>
+      </div>
     </header>
+    <section class="mobileModeSelector" aria-labelledby="mobileModeTitle">
+      <h3 class="sectionHeading" id="mobileModeTitle">Game mode</h3>
+      <div class="options" role="group" aria-label="Game mode">
+        <button id="mobileModeSingle" type="button" class="active" aria-pressed="true">1 Player</button>
+        <button id="mobileModeTwoPlayers" type="button" aria-pressed="false">2 Players</button>
+        <button id="mobileModeTwoHands" type="button" aria-pressed="false">Two Hands</button>
+      </div>
+      <p class="panelNote">Tap the game screen to start.</p>
+    </section>
     <details class="settingsGroup">
       <summary><span><span class="sectionIcon" aria-hidden="true">ⓘ</span> Info</span></summary>
       <div class="settingsGroupContent">
@@ -367,7 +400,17 @@
       </a>
     </div>
   </section>
-  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="controlsPanel"><span class="toggleIcon" aria-hidden="true"><span></span><span></span><span></span></span><span class="toggleLabel">MENU</span></button>
+  <div id="touchPowerControls" class="touchPowerControls" aria-label="Power-ups" hidden>
+    <div id="touchPowerGroupP1" class="touchPowerGroup touchPowerGroupP1" role="group" aria-label="Player 1 power-ups">
+      <span class="touchPowerPlayer">P1</span>
+      <div id="touchPowerButtonsP1" class="touchPowerButtons"></div>
+    </div>
+    <div id="touchPowerGroupP2" class="touchPowerGroup touchPowerGroupP2" role="group" aria-label="Player 2 power-ups">
+      <span class="touchPowerPlayer">P2</span>
+      <div id="touchPowerButtonsP2" class="touchPowerButtons"></div>
+    </div>
+  </div>
+hj  <button id="controlsToggle" type="button" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="controlsPanel"><span class="toggleIcon" aria-hidden="true"><span></span><span></span><span></span></span><span class="toggleLabel">MENU</span></button>
   <footer class="creditFooter" aria-label="Developer credits">
     <span>by Fabricio Carol Developer</span>
     <a href="https://www.linkedin.com/in/fabricio-carol/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn">
@@ -379,17 +422,201 @@
     </a>
   </footer>
   <script>
+    const translations = {
+      'PONGLEX game': 'Juego PONGLEX',
+      'Choose game mode': 'Elige el modo de juego',
+      'Select how you want to play before starting.': 'Elige cómo quieres jugar antes de comenzar.',
+      'Game mode': 'Modo de juego',
+      'Player 1 power-ups': 'Potenciadores del jugador 1',
+      'Player 2 power-ups': 'Potenciadores del jugador 2',
+      'Use power-up': 'Usar potenciador',
+      'Tap the game screen to start.': 'Toca la pantalla del juego para empezar.',
+      'TAP THE SCREEN TO START': 'TOCA LA PANTALLA PARA EMPEZAR',
+      'Tap the screen to play again': 'Toca la pantalla para volver a jugar',
+      '1 Player': '1 jugador',
+      '2 Players': '2 jugadores',
+      'Two Hands': 'Dos manos',
+      'Start game': 'Empezar partida',
+      'Close menu': 'Cerrar menú',
+      'Close': 'Cerrar',
+      'Language': 'Idioma',
+      'Info': 'Información',
+      'Controls': 'Controles',
+      'PLAYER 1': 'JUGADOR 1',
+      'PLAYER 2': 'JUGADOR 2',
+      'or drag': 'o arrastra',
+      'or': 'o',
+      'PAUSE': 'PAUSA',
+      'RESTART': 'REINICIAR',
+      'SPACE': 'ESPACIO',
+      'CHOOSE GAME MODE': 'ELEGIR MODO',
+      'open mode screen': 'abrir selector de modo',
+      'Power-ups': 'Potenciadores',
+      'BIG': 'GRANDE',
+      'SLOW': 'LENTO',
+      'MINI': 'MINI',
+      'STRONG': 'FUERTE',
+      'Miss: +1 bar · Power-up: −2 bars · Two Hands: +1 / 4 hits': 'Fallo: +1 segmento · Potenciador: −2 segmentos · Dos manos: +1 / 4 golpes',
+      'STRONG: +50% next shot; glow until hit, speed resets on defense. BIG / SLOW affect both in Two Hands.': 'FUERTE: +50% en el próximo tiro; brillo hasta golpear, velocidad normal al defender. GRANDE / LENTO afectan a ambos en Dos manos.',
+      'Ranking': 'Clasificación',
+      'No completed results yet.': 'Aún no hay resultados.',
+      'Best of': 'Mejor de',
+      'Medium difficulty': 'Media',
+      'Medium ball size': 'Mediana',
+      'Gameplay setting': 'Ajustes de juego',
+      'Gameplay settings': 'Configuración del juego',
+      'Match': 'Partida',
+      'Match format': 'Formato de partida',
+      'Best of 5': 'Mejor de 5',
+      'Best of 7': 'Mejor de 7',
+      'Difficulty': 'Dificultad',
+      'Easy': 'Fácil',
+      'Med': 'Med.',
+      'Hard': 'Difícil',
+      'Ball speed': 'Velocidad de pelota',
+      'Slow': 'Lenta',
+      'Normal': 'Normal',
+      'Fast': 'Rápida',
+      'Ball size': 'Tamaño de pelota',
+      'Small': 'Mini',
+      'Large': 'Grande',
+      'Changes take effect when the next match starts or the current match is restarted (R twice).': 'Los cambios se aplican al comenzar la próxima partida o al reiniciar la actual (pulsa R dos veces).',
+      'Visual setting': 'Ajustes visuales',
+      'Audio visualizer': 'Visualizador de audio',
+      'Primary music source · local MP3': 'Fuente principal de música · MP3 local',
+      'Your browser does not support local MP3 playback.': 'Tu navegador no admite reproducir MP3 local.',
+      'YouTube Music · secondary source': 'YouTube Music · fuente secundaria',
+      'YouTube Music playlist player': 'Reproductor de lista de YouTube Music',
+      'Open playlist in YouTube Music': 'Abrir lista en YouTube Music',
+      'Visualizer': 'Visualizador',
+      'Graphics quality:': 'Calidad gráfica:',
+      'Audio source': 'Fuente de audio',
+      'Local MP3': 'MP3 local',
+      'Tab / screen': 'Pestaña / pantalla',
+      'Microphone': 'Micrófono',
+      'Play the local MP3 to visualize its audio. Tab / screen and microphone remain available as alternatives.': 'Reproduce el MP3 local para visualizar el audio. También puedes usar la pestaña/pantalla o el micrófono.',
+      'Visualizer effects': 'Efectos visuales',
+      'Spectrum': 'Espectro',
+      'Pulse': 'Pulso',
+      'Grid': 'Cuadrícula',
+      'Intensity': 'Intensidad',
+      'Sensitivity': 'Sensibilidad',
+      'Effect opacity': 'Opacidad del efecto',
+      'Resolution': 'Resolución',
+      'Target FPS': 'FPS objetivo',
+      'ULTRA · 1080p · 144 FPS target · Local MP3 ready; press play': 'ULTRA · 1080p · objetivo de 144 FPS · MP3 listo; pulsa reproducir',
+      'Audio is analyzed locally only; it is never recorded or uploaded. Screen capture requires selecting the tab\'s audio-sharing option.': 'El audio se analiza localmente; no se graba ni se sube. Al compartir pantalla, selecciona la pestaña y activa compartir audio.',
+      'Toggle fullscreen': 'Cambiar a pantalla completa',
+      'Developer credits': 'Créditos del desarrollador',
+      'by Fabricio Carol Developer': 'por Fabricio Carol, desarrollador',
+      'LinkedIn profile': 'Perfil de LinkedIn',
+      'GitHub profile': 'Perfil de GitHub',
+      'Menu': 'Menú',
+      'Visualizer off': 'Visualizador desactivado',
+      'Local MP3 · paused': 'MP3 local · en pausa',
+      'Local MP3 audio': 'Audio del MP3 local',
+      'Local MP3 · press play': 'MP3 local · pulsa reproducir',
+      'Tab/screen audio': 'Audio de pestaña/pantalla',
+      'No audio': 'Sin audio',
+      'FPS target': 'objetivo de FPS',
+      'actual': 'real',
+      'Enable the visualizer to start audio capture.': 'Activa el visualizador para iniciar la captura de audio.',
+      'Press play on the local MP3 to visualize its audio.': 'Pulsa reproducir en el MP3 local para visualizar el audio.',
+      'Microphone audio capture failed.': 'No se pudo capturar el audio del micrófono.',
+      'Tab/screen audio capture failed.': 'No se pudo capturar el audio de la pestaña/pantalla.',
+      'Audio capture failed.': 'No se pudo capturar el audio.',
+      'Local MP3 audio analysis failed.': 'No se pudo analizar el audio del MP3 local.',
+      'Music could not start automatically. Press Play to start it.': 'La música no pudo iniciarse automáticamente. Pulsa reproducir para iniciarla.',
+      'The local MP3 could not be loaded.': 'No se pudo cargar el MP3 local.',
+      'Audio capture is not supported in this browser.': 'Este navegador no admite la captura de audio.',
+      'Tab/screen audio capture is unavailable.': 'La captura de audio de pestaña/pantalla no está disponible.',
+      'Microphone capture is unavailable.': 'La captura del micrófono no está disponible.',
+      'No audio track. Select tab/system audio when sharing, or choose microphone.': 'No hay pista de audio. Al compartir, selecciona el audio de la pestaña/sistema o elige el micrófono.',
+      'The local MP3 player is unavailable.': 'El reproductor de MP3 local no está disponible.',
+      'The local MP3 audio context is closed. Reload the page to retry.': 'El contexto de audio del MP3 local está cerrado. Recarga la página para volver a intentarlo.',
+      'Two Hands record': 'Récord de Dos manos',
+      'consecutive hits': 'golpes consecutivos',
+      '2 Players records': 'Récord de 2 jugadores',
+      'games': 'partidas',
+      'Local records': 'Récords locales',
+      'P1 charge: 0/6 segments': 'P1 carga: 0/6 segmentos',
+      '1 Player record': 'Récord de 1 jugador',
+      'games won in one series': 'partidas ganadas en una serie',
+      'Hits': 'Golpes',
+      'Charge': 'Carga',
+      'segments': 'segmentos',
+      'charge': 'carga',
+      'PRESS ANY KEY TO SERVE': 'PULSA CUALQUIER TECLA PARA SACAR',
+      'Ball escaped!': '¡Se escapó la pelota!',
+      'Player 1 wins!': '¡Gana el jugador 1!',
+      'CPU wins!': '¡Gana la CPU!',
+      'Player 2 wins!': '¡Gana el jugador 2!',
+      'Retry?': '¿Reintentar?',
+      'PAUSED': 'PAUSADO',
+      'This run': 'Esta ronda',
+      'Two Hands record:': 'Récord de Dos manos:',
+      'Records · P1:': 'Récords · J1:',
+      '1 Player record:': 'Récord de 1 jugador:',
+      'Press Space or W/S · I/K · ↑/↓ to play again': 'Pulsa Espacio o W/S · I/K · ↑/↓ para jugar otra vez'
+    };
+    const englishBySpanish = new Map(Object.entries(translations).map(([english, spanish]) => [spanish, english]));
+    let language = 'en';
+    try {
+      language = localStorage.getItem('ponglex-language') === 'es' ? 'es' : 'en';
+    } catch { /* Use English when browser storage is unavailable. */ }
+    function t(englishText) {
+      return language === 'es' ? translations[englishText] || englishText : englishText;
+    }
+    function localizedText(value) {
+      const leading = value.match(/^\s*/)[0];
+      const trailing = value.match(/\s*$/)[0];
+      const text = value.slice(leading.length, value.length - trailing.length);
+      const englishText = englishBySpanish.get(text) || text;
+      const translated = language === 'es' ? translations[englishText] || englishText : englishText;
+      return `${leading}${translated}${trailing}`;
+    }
+    function applyLanguage() {
+      document.documentElement.lang = language;
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement && node.parentElement.closest('script, style, svg')) continue;
+        if (node.nodeValue.trim()) node.nodeValue = localizedText(node.nodeValue);
+      }
+      document.querySelectorAll('[aria-label], [title]').forEach(element => {
+        ['aria-label', 'title'].forEach(attribute => {
+          const value = element.getAttribute(attribute);
+          if (value) element.setAttribute(attribute, localizedText(value));
+        });
+      });
+      document.querySelector('#languageSelect').value = language;
+    }
+    const touchLayoutQuery = matchMedia('(max-width: 767px), (hover: none) and (pointer: coarse)');
+    function isTouchLayout() { return touchLayoutQuery.matches; }
     const canvas = document.querySelector('#game'), ctx = canvas.getContext('2d');
+    const localMusic = document.querySelector('#localMusic');
     const powerStatus = document.querySelector('#powerStatus');
     const recordStatus = document.querySelector('#recordStatus');
+    const touchPowerControls = document.querySelector('#touchPowerControls');
+    const touchPowerGroups = [
+      { side: 0, group: document.querySelector('#touchPowerGroupP1'), buttons: document.querySelector('#touchPowerButtonsP1') },
+      { side: 1, group: document.querySelector('#touchPowerGroupP2'), buttons: document.querySelector('#touchPowerButtonsP2') }
+    ];
     const controlsPanel = document.querySelector('#controlsPanel');
     const controlsToggle = document.querySelector('#controlsToggle');
     const controlsClose = document.querySelector('#controlsClose');
     const gameModeOverlay = document.querySelector('#gameModeOverlay');
+    if (isTouchLayout()) gameModeOverlay.hidden = true;
     const startGameButton = document.querySelector('#startGame');
     const rankingList = document.querySelector('#rankingList');
     const rankingEmpty = document.querySelector('#rankingEmpty');
     const dockedSettingsQuery = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+    function syncTouchLayout() {
+      if (isTouchLayout()) gameModeOverlay.hidden = true;
+      else if (!gameStarted) gameModeOverlay.hidden = false;
+      renderTouchPowerButtons();
+      syncTouchPowerButtons();
+    }
     function isDockedSettings() {
       return dockedSettingsQuery.matches && !document.fullscreenElement;
     }
@@ -405,6 +632,7 @@
         controlsToggle.setAttribute('aria-expanded', 'true');
         controlsClose.hidden = true;
         pausedBeforeControls = paused;
+        syncTouchPowerButtons();
         return;
       }
       if (floatingSettingsOpen) paused = pausedBeforeControls;
@@ -414,6 +642,7 @@
       controlsToggle.hidden = false;
       controlsToggle.setAttribute('aria-expanded', 'false');
       controlsClose.hidden = false;
+      syncTouchPowerButtons();
     }
     const W = 960, H = 480, PH = 88, BALL_BASE_SPEED = 5, STRONG_SHOT_MULTIPLIER = 1.5;
     let player, cpu, ball, score, keys = {}, paused = false, pausedBeforeControls = false, retryPrompt = false, pausedBeforeRetry = false;
@@ -426,6 +655,8 @@
     let speedMode = 'normal';
     let ballRadius = 7;
     let serveDirection = 1, serveWaiting = true, serveCountdown = null;
+    let firstServeMusicHandled = false, musicManuallyPaused = false;
+    let ballImpactTime = -Infinity, ballImpactAxis = 'x';
     let lastFrameTime = performance.now();
     let playerHeight = PH, cpuHeight = PH;
     let powerCharges = [0, 0];
@@ -474,17 +705,26 @@
     }
     function updateRecordDisplay() {
       if (gameMode === 'twoHands') {
-        recordStatus.textContent = `Two Hands record: ${localRecord.twoHandsHits} consecutive hits`;
+        recordStatus.textContent = `${t('Two Hands record')}: ${localRecord.twoHandsHits} ${t('consecutive hits')}`;
       } else if (gameMode === 'two') {
-        recordStatus.textContent = `2 Players records: P1 ${localRecord.twoPlayerBestSeries[0]} · P2 ${localRecord.twoPlayerBestSeries[1]} games`;
+        recordStatus.textContent = `${t('2 Players records')}: P1 ${localRecord.twoPlayerBestSeries[0]} · P2 ${localRecord.twoPlayerBestSeries[1]} ${t('games')}`;
       } else {
-        recordStatus.textContent = `1 Player record: ${localRecord.singleBestSeries} games won in one series`;
+        recordStatus.textContent = `${t('1 Player record')}: ${localRecord.singleBestSeries} ${t('games won in one series')}`;
       }
     }
+    function localizeRankingScore(score) {
+      if (language !== 'es') return score;
+      const handsResult = score.match(/^(\d+) hits$/);
+      if (handsResult) return `${handsResult[1]} golpes`;
+      const matchResult = score.match(/^P1 (\d+–\d+) (CPU|P2)$/);
+      if (matchResult) return `J1 ${matchResult[1]} ${matchResult[2] === 'CPU' ? 'CPU' : 'J2'}`;
+      return score;
+    }
     function renderLatestRankings() {
-      const modeLabels = { single: '1 Player', two: '2 Players', twoHands: 'Two Hands' };
-      const difficultyLabels = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
-      const speedLabels = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
+      const modeLabels = { single: t('1 Player'), two: t('2 Players'), twoHands: t('Two Hands') };
+      const difficultyLabels = { easy: t('Easy'), medium: t('Medium difficulty'), hard: t('Hard') };
+      const speedLabels = { slow: t('Slow'), normal: t('Normal'), fast: t('Fast') };
+      const ballSizeLabels = { Small: t('Small'), Medium: t('Medium ball size'), Large: t('Large') };
       const entries = Object.values(latestRankings).sort((a, b) => b.updatedAt - a.updatedAt);
       rankingList.replaceChildren();
       rankingEmpty.hidden = entries.length > 0;
@@ -497,16 +737,16 @@
         mode.textContent = modeLabels[entry.mode];
         const scoreLabel = document.createElement('span');
         scoreLabel.className = 'rankingScore';
-        scoreLabel.textContent = entry.score;
+        scoreLabel.textContent = localizeRankingScore(entry.score);
         resultRow.append(mode, scoreLabel);
         const config = document.createElement('span');
         config.className = 'rankingConfig';
-        const matchFormat = entry.mode === 'twoHands' ? '' : ` · Best of ${entry.matchLength}`;
-        config.textContent = `${difficultyLabels[entry.difficulty]} · ${speedLabels[entry.speed]} · ${entry.ballSize}${matchFormat}`;
+        const matchFormat = entry.mode === 'twoHands' ? '' : ` · ${t('Best of')} ${entry.matchLength}`;
+        config.textContent = `${difficultyLabels[entry.difficulty]} · ${speedLabels[entry.speed]} · ${ballSizeLabels[entry.ballSize] || entry.ballSize}${matchFormat}`;
         const date = document.createElement('time');
         date.className = 'rankingDate';
         date.dateTime = new Date(entry.updatedAt).toISOString();
-        date.textContent = new Date(entry.updatedAt).toLocaleString();
+        date.textContent = new Date(entry.updatedAt).toLocaleString(language === 'es' ? 'es-ES' : 'en-US');
         item.append(resultRow, config, date);
         rankingList.append(item);
       }
@@ -534,10 +774,53 @@
     renderLatestRankings();
     function updatePowerDisplay() {
       powerStatus.textContent = gameMode === 'twoHands'
-        ? `Two Hands · Hits: ${touchCount} · Charge: ${powerCharges[0]}/6 segments`
+        ? `${t('Two Hands')} · ${t('Hits')}: ${touchCount} · ${t('Charge')}: ${powerCharges[0]}/6 ${t('segments')}`
         : gameMode === 'two'
-          ? `P1 charge: ${powerCharges[0]}/6 · P2 charge: ${powerCharges[1]}/6 segments`
-          : `P1 charge: ${powerCharges[0]}/6 segments`;
+          ? `P1 ${t('charge')}: ${powerCharges[0]}/6 · P2 ${t('charge')}: ${powerCharges[1]}/6 ${t('segments')}`
+          : `P1 ${t('charge')}: ${powerCharges[0]}/6 ${t('segments')}`;
+      syncTouchPowerButtons();
+    }
+    function syncTouchPowerButtons() {
+      const visible = isTouchLayout() && gameStarted && !gameOver && !retryPrompt && !paused && controlsPanel.hidden;
+      touchPowerControls.hidden = !visible;
+      touchPowerControls.querySelectorAll('button[data-power]').forEach(button => {
+        const side = Number(button.dataset.side);
+        const type = button.dataset.power;
+        const chargeSide = gameMode === 'twoHands' ? 0 : side;
+        const strongReady = type === 'strong' && strongShotReady[side];
+        button.disabled = powerCharges[chargeSide] < 2 || strongReady;
+        button.setAttribute('aria-pressed', String(Boolean(strongReady)));
+      });
+    }
+    function renderTouchPowerButtons() {
+      const names = { big: 'BIG', slow: 'SLOW', mini: 'MINI', strong: 'STRONG' };
+      for (const { side, group, buttons } of touchPowerGroups) {
+        const powers = gameMode === 'twoHands'
+          ? ['big', 'slow', 'strong']
+          : gameMode === 'single' && side === 1 ? [] : ['big', 'slow', 'mini', 'strong'];
+        group.hidden = powers.length === 0;
+        group.setAttribute('aria-label', t(side === 0 ? 'Player 1 power-ups' : 'Player 2 power-ups'));
+        buttons.replaceChildren();
+        for (const type of powers) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'touchPowerButton';
+          button.dataset.power = type;
+          button.dataset.side = String(side);
+          button.textContent = t(names[type]);
+          button.setAttribute('aria-label', `${t('Use power-up')}: ${t(names[type])}`);
+          button.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!gameStarted || paused || gameOver || retryPrompt) return;
+            startServe();
+            activatePowerUp(type, side);
+          });
+          buttons.append(button);
+        }
+      }
+      touchPowerControls.setAttribute('aria-label', t('Power-ups'));
+      syncTouchPowerButtons();
     }
     function activatePowerUp(type, side) {
       if (gameMode === 'twoHands') {
@@ -592,7 +875,12 @@
       serveCountdown = null;
       updateCpuAimOffset();
     }
+    function triggerBallImpact(axis) {
+      ballImpactTime = performance.now();
+      ballImpactAxis = axis;
+    }
     function bounceFromPaddle(paddleY, paddleHeight, direction, side) {
+      triggerBallImpact('x');
       const poweredShot = strongShotReady[side];
       const speed = poweredShot
         ? BALL_BASE_SPEED * STRONG_SHOT_MULTIPLIER
@@ -609,9 +897,27 @@
       } else if (strongShotInFlight) {
         strongShotInFlight = false;
       }
+      syncTouchPowerButtons();
     }
     function startServe() {
       if (serveWaiting && serveCountdown === null) serveCountdown = 2000;
+    }
+    function startMusicAfterFirstServe() {
+      if (firstServeMusicHandled) return;
+      firstServeMusicHandled = true;
+      if (musicManuallyPaused || !localMusic.paused) return;
+      try {
+        const playback = localMusic.play();
+        if (playback && typeof playback.catch === 'function') {
+          playback.catch(error => {
+            console.error('Automatic music playback failed.', error);
+            refreshVisualizerStatus(t('Music could not start automatically. Press Play to start it.'));
+          });
+        }
+      } catch (error) {
+        console.error('Automatic music playback failed.', error);
+        refreshVisualizerStatus(t('Music could not start automatically. Press Play to start it.'));
+      }
     }
     function startGame() {
       if (gameStarted) return;
@@ -656,11 +962,7 @@
       keys = {};
       updateRecordDisplay();
       updatePowerDisplay();
-      Object.entries(modeButtons).forEach(([mode, button]) => {
-        const isActive = mode === gameMode;
-        button.classList.toggle('active', isActive);
-        button.setAttribute('aria-pressed', String(isActive));
-      });
+      syncModeButtons();
     }
     function reset() {
       applyPendingGameplaySettings();
@@ -687,6 +989,7 @@
           gameOver = true;
           matchWinner = side;
           paused = true;
+          syncTouchPowerButtons();
           if (gameMode === 'single') localRecord.singleBestSeries = Math.max(localRecord.singleBestSeries, matchWins[0]);
           if (gameMode === 'two') {
             localRecord.twoPlayerBestSeries[0] = Math.max(localRecord.twoPlayerBestSeries[0], matchWins[0]);
@@ -741,6 +1044,7 @@
             ball.vy = BALL_BASE_SPEED * Math.sin(serveAngle);
             serveWaiting = false;
             serveCountdown = null;
+            startMusicAfterFirstServe();
           }
         }
         const nextPlayerHeight = PH * (now < boostUntil[0] ? 2 : 1) * (now < shrinkUntil[0] ? 0.5 : 1);
@@ -765,7 +1069,10 @@
           (ball.x >= W / 2 && ball.vx > 0 && now < slowUntil[1]);
         const motionScale = speedSettings[speedMode] * (slowed ? 0.45 : 1);
         ball.x += ball.vx * motionScale; ball.y += ball.vy * motionScale;
-        if (ball.y < ballRadius || ball.y > H - ballRadius) ball.vy *= -1;
+        if (ball.y < ballRadius || ball.y > H - ballRadius) {
+          ball.vy *= -1;
+          triggerBallImpact('y');
+        }
         if (ball.vx < 0 && ball.x < 34 && ball.x > 20 && ball.y > player - ballRadius && ball.y < player + playerHeight + ballRadius) {
           bounceFromPaddle(player, playerHeight, 1, 0);
           recordPaddleHit();
@@ -800,8 +1107,8 @@
         drawPowerMeter(W / 4, powerCharges[0]);
         if (gameMode === 'two') drawPowerMeter(W * 3 / 4, powerCharges[1]);
         ctx.font = '12px system-ui';
-        ctx.fillText(`${matchWins[0]} games`, W / 4, 94);
-        ctx.fillText(`${matchWins[1]} games`, W * 3 / 4, 94);
+        ctx.fillText(`${matchWins[0]} ${t('games')}`, W / 4, 94);
+        ctx.fillText(`${matchWins[1]} ${t('games')}`, W * 3 / 4, 94);
       }
       drawPaddle(24, player, playerHeight, 0);
       drawPaddle(W - 34, cpu, cpuHeight, 1);
@@ -811,38 +1118,43 @@
         ctx.font = '13px system-ui';
         ctx.textAlign = 'center';
         ctx.fillText(
-          serveCountdown === null ? 'PRESS ANY KEY TO SERVE' : String(Math.max(1, Math.ceil(serveCountdown / 1000))),
+          serveCountdown === null
+            ? t(isTouchLayout() ? 'TAP THE SCREEN TO START' : 'PRESS ANY KEY TO SERVE')
+            : String(Math.max(1, Math.ceil(serveCountdown / 1000))),
           W / 2,
           H / 2 + 42
         );
       }
-      drawPowerLabel('BIG', 80, 110, boostUntil[0], now);
-      drawPowerLabel('BIG', W - 80, 110, boostUntil[1], now);
-      drawPowerLabel('SLOW', W / 4, 110, slowUntil[0], now);
-      drawPowerLabel('SLOW', W * 3 / 4, 110, slowUntil[1], now);
-      drawPowerLabel('mini', 80, 140, shrinkUntil[0], now);
-      drawPowerLabel('mini', W - 80, 140, shrinkUntil[1], now);
-      if (paused || retryPrompt || gameOver) {
+      drawPowerLabel(t('BIG'), 80, 110, boostUntil[0], now);
+      drawPowerLabel(t('BIG'), W - 80, 110, boostUntil[1], now);
+      drawPowerLabel(t('SLOW'), W / 4, 110, slowUntil[0], now);
+      drawPowerLabel(t('SLOW'), W * 3 / 4, 110, slowUntil[1], now);
+      drawPowerLabel(t('MINI'), 80, 140, shrinkUntil[0], now);
+      drawPowerLabel(t('MINI'), W - 80, 140, shrinkUntil[1], now);
+      if (gameModeOverlay.hidden && (paused || retryPrompt || gameOver)) {
         ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = '#fff'; ctx.font = '20px system-ui';
         const winnerName = gameMode === 'twoHands'
-          ? 'Ball escaped!'
-          : matchWinner === 0 ? 'Player 1 wins!' : gameMode === 'single' ? 'CPU wins!' : 'Player 2 wins!';
-        ctx.fillText(gameOver ? winnerName : retryPrompt ? 'Retry?' : 'PAUSED', W / 2, H / 2 - (gameOver ? 12 : 0));
+          ? t('Ball escaped!')
+          : matchWinner === 0 ? t('Player 1 wins!') : gameMode === 'single' ? t('CPU wins!') : t('Player 2 wins!');
+        ctx.fillText(gameOver ? winnerName : retryPrompt ? t('Retry?') : t('PAUSED'), W / 2, H / 2 - (gameOver ? 12 : 0));
         if (gameOver) {
           ctx.font = '15px system-ui';
           const resultLine = gameMode === 'twoHands'
-            ? `This run: ${lastRunHits} hits`
-            : `Match ${matchWins[0]}–${matchWins[1]}`;
+            ? `${t('This run')}: ${lastRunHits} ${t('Hits').toLowerCase()}`
+            : `${t('Match')} ${matchWins[0]}–${matchWins[1]}`;
           ctx.fillText(resultLine, W / 2, H / 2 + 15);
           ctx.font = '13px system-ui';
           const recordLine = gameMode === 'twoHands'
-            ? `Two Hands record: ${localRecord.twoHandsHits} consecutive hits`
+            ? `${t('Two Hands record:')} ${localRecord.twoHandsHits} ${t('consecutive hits')}`
             : gameMode === 'two'
-              ? `Records · P1: ${localRecord.twoPlayerBestSeries[0]} games · P2: ${localRecord.twoPlayerBestSeries[1]} games`
-              : `1 Player record: ${localRecord.singleBestSeries} games won in one series`;
+              ? `${t('Records · P1:')} ${localRecord.twoPlayerBestSeries[0]} ${t('games')} · P2: ${localRecord.twoPlayerBestSeries[1]} ${t('games')}`
+              : `${t('1 Player record:')} ${localRecord.singleBestSeries} ${t('games won in one series')}`;
           ctx.fillText(recordLine, W / 2, H / 2 + 39);
-          ctx.fillText('Press Space or W/S · I/K · ↑/↓ to play again', W / 2, H / 2 + 62);
+          const restartPrompt = isTouchLayout()
+            ? t('Tap the screen to play again')
+            : t('Press Space or W/S · I/K · ↑/↓ to play again');
+          ctx.fillText(restartPrompt, W / 2, H / 2 + 62);
         }
       }
       requestAnimationFrame(frame);
@@ -872,17 +1184,34 @@
       const scaleX = canvas.width / W;
       const scaleY = canvas.height / H;
       const pixelRadius = ballRadius * Math.min(scaleX, scaleY);
+      const impactAge = performance.now() - ballImpactTime;
+      const impact = impactAge < 180
+        ? Math.exp(-impactAge / 55) * Math.cos(impactAge / 22) * 0.25
+        : 0;
+      const squashX = ballImpactAxis === 'x' ? 1 - impact : 1 + impact * 0.7;
+      const squashY = ballImpactAxis === 'y' ? 1 - impact : 1 + impact * 0.7;
       ctx.save();
       ctx.fillStyle = '#ffffff';
       ctx.shadowColor = '#ffffff';
       ctx.shadowBlur = 18;
       ctx.beginPath();
-      ctx.ellipse(ball.x, ball.y, pixelRadius / scaleX, pixelRadius / scaleY, 0, 0, Math.PI * 2);
+      ctx.ellipse(ball.x, ball.y, pixelRadius * squashX / scaleX, pixelRadius * squashY / scaleY, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
     addEventListener('keydown', e => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', ' '].includes(e.key)) e.preventDefault();
+      if (e.key === 'Escape' && isTouchLayout() && retryPrompt) {
+        retryPrompt = false;
+        paused = pausedBeforeRetry;
+        syncTouchPowerButtons();
+        return;
+      }
+      if (e.key === 'Escape' && isTouchLayout()) {
+        if (controlsPanel.hidden) openControls();
+        else closeControls();
+        return;
+      }
       if (e.key === 'Escape' && !gameModeOverlay.hidden) {
         closeGameModeSelection();
         return;
@@ -895,6 +1224,7 @@
       if (e.key === 'Escape' && retryPrompt) {
         retryPrompt = false;
         paused = pausedBeforeRetry;
+        syncTouchPowerButtons();
         return;
       }
       if (e.key === 'Escape') {
@@ -918,6 +1248,7 @@
           pausedBeforeRetry = paused;
           retryPrompt = true;
           paused = true;
+          syncTouchPowerButtons();
         }
         return;
       }
@@ -937,7 +1268,10 @@
           if (gameMode === 'two' && playerTwoPower) activatePowerUp(playerTwoPower, 1);
         }
       }
-      if (e.key === ' ' && !serveWaiting) paused = !paused;
+      if (e.key === ' ' && !serveWaiting) {
+        paused = !paused;
+        syncTouchPowerButtons();
+      }
       if (e.key.toLowerCase() === 'f') toggleFullscreen();
     });
     addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
@@ -963,6 +1297,17 @@
     }
     canvas.addEventListener('pointerdown', e => {
       if (e.pointerType === 'touch') e.preventDefault();
+      if (!controlsPanel.hidden && !isDockedSettings()) return;
+      if (isTouchLayout()) {
+        if (!gameStarted) startGame();
+        else if (retryPrompt || gameOver) {
+          reset();
+          startServe();
+        } else {
+          paused = false;
+          startServe();
+        }
+      }
       const side = pointerSide(e);
       activePointers.set(e.pointerId, side);
       if (e.pointerType === 'touch' && canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
@@ -993,8 +1338,9 @@
       }
     }
 
-    addEventListener('resize', () => { resize(); syncControlsLayout(); });
-    syncControlsLayout(); reset(); resize(); frame();
+    addEventListener('resize', () => { syncTouchLayout(); resize(); syncControlsLayout(); });
+    touchLayoutQuery.addEventListener('change', syncTouchLayout);
+    syncTouchLayout(); syncControlsLayout(); reset(); resize(); frame();
     function openControls() {
       if (controlsPanel.hidden) pausedBeforeControls = paused;
       paused = true;
@@ -1003,6 +1349,7 @@
       controlsPanel.hidden = false;
       controlsPanel.inert = false;
       controlsToggle.setAttribute('aria-expanded', 'true');
+      syncTouchPowerButtons();
     }
     function closeControls() {
       if (controlsToggle.getAttribute('aria-expanded') !== 'true') return;
@@ -1016,6 +1363,7 @@
         controlsPanel.hidden = true;
         controlsPanel.classList.remove('is-closing');
         paused = pausedBeforeControls;
+        syncTouchPowerButtons();
       }
     });
     controlsToggle.addEventListener('click', () => {
@@ -1024,23 +1372,36 @@
     });
     controlsClose.addEventListener('click', closeControls);
     const modeButtons = {
-      single: document.getElementById('modeSingle'),
-      two: document.getElementById('modeTwoPlayers'),
-      twoHands: document.getElementById('modeTwoHands')
+      single: [document.getElementById('modeSingle'), document.getElementById('mobileModeSingle')],
+      two: [document.getElementById('modeTwoPlayers'), document.getElementById('mobileModeTwoPlayers')],
+      twoHands: [document.getElementById('modeTwoHands'), document.getElementById('mobileModeTwoHands')]
     };
-    Object.entries(modeButtons).forEach(([mode, button]) => {
-      button.addEventListener('click', () => {
-        gameMode = mode;
-        keys = {};
-        if (!gameStarted) paused = true;
-        updateRecordDisplay();
-        updatePowerDisplay();
-        Object.entries(modeButtons).forEach(([buttonMode, modeButton]) => {
-          const isActive = buttonMode === mode;
-          modeButton.classList.toggle('active', isActive);
-          modeButton.setAttribute('aria-pressed', String(isActive));
+    function syncModeButtons() {
+      Object.entries(modeButtons).forEach(([mode, buttons]) => {
+        buttons.forEach(button => {
+          const isActive = mode === gameMode;
+          button.classList.toggle('active', isActive);
+          button.setAttribute('aria-pressed', String(isActive));
         });
       });
+    }
+    function selectGameMode(mode) {
+      const changed = gameMode !== mode;
+      gameMode = mode;
+      keys = {};
+      if (!gameStarted) paused = true;
+      if (isTouchLayout() && changed && gameStarted) {
+        gameStarted = false;
+        reset();
+        paused = true;
+      }
+      updateRecordDisplay();
+      updatePowerDisplay();
+      syncModeButtons();
+      renderTouchPowerButtons();
+    }
+    Object.entries(modeButtons).forEach(([mode, buttons]) => {
+      buttons.forEach(button => button.addEventListener('click', () => selectGameMode(mode)));
     });
     startGameButton.addEventListener('click', startGame);
     const matchButtons = {
@@ -1120,7 +1481,17 @@
 
     class VisualizerSettings {
       constructor() {
-        const defaults = { enabled: true, quality: 'ultra', source: 'file', effect: 'pulse', intensity: 1.2, sensitivity: 0.8, opacity: 0.25, resolution: '1080', fps: 144 };
+        const defaults = {
+          enabled: true,
+          quality: 'ultra',
+          source: 'file',
+          effect: 'pulse',
+          intensity: 1.2,
+          sensitivity: 0.8,
+          opacity: 0.25,
+          resolution: isTouchLayout() ? '720' : '1080',
+          fps: isTouchLayout() ? 60 : 144
+        };
         let saved = {};
         try {
           saved = JSON.parse(localStorage.getItem('pong-visualizer-settings') || '{}');
@@ -1138,9 +1509,13 @@
         this.values.source = 'file';
         this.values.effect = 'pulse';
         delete this.values.autoMic;
-        if (saved.quality === 'eco') {
+        if (saved.quality === 'eco' && !isTouchLayout()) {
           this.values.resolution = '1080';
           this.values.fps = 144;
+        }
+        if (isTouchLayout() && !(saved && saved.mobileVideoSettingsCustomized)) {
+          this.values.resolution = '720';
+          this.values.fps = 60;
         }
         if (!['720', '1080'].includes(String(this.values.resolution))) this.values.resolution = '1080';
         this.values.resolution = String(this.values.resolution);
@@ -1152,6 +1527,9 @@
       }
       set(name, value) {
         this.values[name] = value;
+        if (isTouchLayout() && (name === 'resolution' || name === 'fps')) {
+          this.values.mobileVideoSettingsCustomized = true;
+        }
         try { localStorage.setItem('pong-visualizer-settings', JSON.stringify(this.values)); } catch { /* Preferences are optional. */ }
       }
     }
@@ -1211,19 +1589,19 @@
       async start(source, quality, onEnded) {
         this.stop();
         if (source === 'file') return this.startLocalFile(quality);
-        if (!navigator.mediaDevices) throw new Error('Audio capture is not supported in this browser.');
+        if (!navigator.mediaDevices) throw new Error(t('Audio capture is not supported in this browser.'));
         let stream;
         if (source === 'screen') {
-          if (!navigator.mediaDevices.getDisplayMedia) throw new Error('Tab/screen audio capture is unavailable.');
+          if (!navigator.mediaDevices.getDisplayMedia) throw new Error(t('Tab/screen audio capture is unavailable.'));
           stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
         } else {
-          if (!navigator.mediaDevices.getUserMedia) throw new Error('Microphone capture is unavailable.');
+          if (!navigator.mediaDevices.getUserMedia) throw new Error(t('Microphone capture is unavailable.'));
           stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         }
         const audioTrack = stream.getAudioTracks()[0];
         if (!audioTrack) {
           stream.getTracks().forEach(track => track.stop());
-          throw new Error('No audio track. Select tab/system audio when sharing, or choose microphone.');
+          throw new Error(t('No audio track. Select tab/system audio when sharing, or choose microphone.'));
         }
         // Display capture requires video; stop its video track immediately.
         stream.getVideoTracks().forEach(track => track.stop());
@@ -1240,7 +1618,7 @@
         }
       }
       async startLocalFile(quality) {
-        if (!this.audioElement) throw new Error('The local MP3 player is unavailable.');
+        if (!this.audioElement) throw new Error(t('The local MP3 player is unavailable.'));
         try {
           if (!this.mediaElementContext) {
             const context = new AudioContext();
@@ -1250,7 +1628,7 @@
             this.mediaElementSource = source;
           }
           if (this.mediaElementContext.state === 'closed') {
-            throw new Error('The local MP3 audio context is closed. Reload the page to retry.');
+            throw new Error(t('The local MP3 audio context is closed. Reload the page to retry.'));
           }
           this.context = this.mediaElementContext;
           await this.context.resume();
@@ -1531,7 +1909,7 @@
         this.settings = new VisualizerSettings();
         this.renderer = new VisualizerRenderer(canvas);
         this.renderer.resize(this.settings.values.resolution);
-        this.capture = new AudioCaptureService(document.getElementById('localMusic'));
+        this.capture = new AudioCaptureService(localMusic);
         this.analyzer = null;
         this.frameId = 0;
         this.lastFrame = 0;
@@ -1608,13 +1986,19 @@
     viz('vizOpacity').value = vizSettings.opacity;
     viz('vizResolution').value = vizSettings.resolution;
     viz('vizFps').value = String(vizSettings.fps);
+    function localizedAudioError(error, fallback) {
+      const message = error && typeof error.message === 'string' ? error.message : '';
+      const englishMessage = englishBySpanish.get(message) || message;
+      if (language === 'es') return translations[englishMessage] || t(fallback);
+      return englishMessage || fallback;
+    }
     function refreshVisualizerStatus(message) {
       const current = visualizer.settings.values;
-      const sourceName = !current.enabled ? 'Visualizer off'
+      const sourceName = !current.enabled ? t('Visualizer off')
         : current.source === 'file'
-          ? (visualizer.analyzer ? `Local MP3${viz('localMusic').paused ? ' · paused' : ' audio'}` : 'Local MP3 · press play')
-          : visualizer.analyzer ? (current.source === 'screen' ? 'Tab/screen audio' : 'Microphone') : 'No audio';
-      viz('visualizerStatus').textContent = message || `${current.quality.toUpperCase()} · ${current.resolution}p · ${current.fps} FPS target (actual ${visualizer.actualFps || '—'}) · ${sourceName}`;
+          ? (visualizer.analyzer ? (localMusic.paused ? t('Local MP3 · paused') : t('Local MP3 audio')) : t('Local MP3 · press play'))
+          : visualizer.analyzer ? (current.source === 'screen' ? t('Tab/screen audio') : t('Microphone')) : t('No audio');
+      viz('visualizerStatus').textContent = message || `${current.quality.toUpperCase()} · ${current.resolution}p · ${current.fps} ${t('FPS target')} (${t('actual')} ${visualizer.actualFps || '—'}) · ${sourceName}`;
     }
     const effectButtons = {
       spectrum: viz('effectSpectrum'),
@@ -1643,16 +2027,19 @@
       const changed = vizSettings.source !== source;
       selectAudioSource(source);
       if (!vizSettings.enabled) {
-        refreshVisualizerStatus('Enable the visualizer to start audio capture.');
+        refreshVisualizerStatus(t('Enable the visualizer to start audio capture.'));
         return;
       }
-      if (source === 'file' && viz('localMusic').paused) {
-        refreshVisualizerStatus('Press play on the local MP3 to visualize its audio.');
+      if (source === 'file' && localMusic.paused) {
+        refreshVisualizerStatus(t('Press play on the local MP3 to visualize its audio.'));
         return;
       }
       if (!changed && visualizer.analyzer) return;
       try { await visualizer.startAudio(); }
-      catch (error) { refreshVisualizerStatus(error.message || `${source === 'mic' ? 'Microphone' : 'Tab/screen'} audio capture failed.`); }
+      catch (error) {
+        const fallback = source === 'mic' ? 'Microphone audio capture failed.' : 'Tab/screen audio capture failed.';
+        refreshVisualizerStatus(localizedAudioError(error, fallback));
+      }
     }
     selectEffect(vizSettings.effect);
     selectAudioSource(vizSettings.source);
@@ -1662,32 +2049,48 @@
     viz('vizEnabled').addEventListener('change', async e => {
       visualizer.set('enabled', e.target.checked);
       if (e.target.checked && !visualizer.analyzer) {
-        if (vizSettings.source === 'file' && viz('localMusic').paused) {
-          refreshVisualizerStatus('Press play on the local MP3 to visualize its audio.');
+        if (vizSettings.source === 'file' && localMusic.paused) {
+          refreshVisualizerStatus(t('Press play on the local MP3 to visualize its audio.'));
           return;
         }
         try { await visualizer.startAudio(); }
-        catch (error) { refreshVisualizerStatus(error.message || 'Audio capture failed.'); }
+        catch (error) { refreshVisualizerStatus(localizedAudioError(error, 'Audio capture failed.')); }
       }
     });
     viz('audioFile').addEventListener('click', () => chooseAudioSource('file'));
     viz('audioScreen').addEventListener('click', () => chooseAudioSource('screen'));
     viz('audioMic').addEventListener('click', () => chooseAudioSource('mic'));
-    viz('localMusic').addEventListener('play', async () => {
+    localMusic.addEventListener('play', async () => {
       refreshVisualizerStatus();
       if (!vizSettings.enabled || vizSettings.source !== 'file' || visualizer.analyzer) return;
       try { await visualizer.startAudio(); }
-      catch (error) { refreshVisualizerStatus(error.message || 'Local MP3 audio analysis failed.'); }
+      catch (error) { refreshVisualizerStatus(localizedAudioError(error, 'Local MP3 audio analysis failed.')); }
     });
-    viz('localMusic').addEventListener('pause', () => refreshVisualizerStatus());
-    viz('localMusic').addEventListener('ended', () => refreshVisualizerStatus());
-    viz('localMusic').addEventListener('error', () => refreshVisualizerStatus('The local MP3 could not be loaded.'));
+    localMusic.addEventListener('pause', () => {
+      if (!localMusic.ended) musicManuallyPaused = true;
+      refreshVisualizerStatus();
+    });
+    localMusic.addEventListener('ended', () => refreshVisualizerStatus());
+    localMusic.addEventListener('error', () => refreshVisualizerStatus(t('The local MP3 could not be loaded.')));
     viz('vizIntensity').addEventListener('input', e => visualizer.set('intensity', Number(e.target.value)));
     viz('vizSensitivity').addEventListener('input', e => visualizer.set('sensitivity', Number(e.target.value)));
     viz('vizOpacity').addEventListener('input', e => visualizer.set('opacity', Number(e.target.value)));
     viz('vizResolution').addEventListener('change', e => visualizer.set('resolution', e.target.value));
     viz('vizFps').addEventListener('change', e => visualizer.set('fps', Number(e.target.value)));
+    const languageSelect = document.querySelector('#languageSelect');
+    languageSelect.value = language;
+    languageSelect.addEventListener('change', event => {
+      language = event.target.value === 'es' ? 'es' : 'en';
+      try { localStorage.setItem('ponglex-language', language); } catch { /* Keep the selection for this page when storage is unavailable. */ }
+      applyLanguage();
+      updateRecordDisplay();
+      updatePowerDisplay();
+      renderLatestRankings();
+      renderTouchPowerButtons();
+      refreshVisualizerStatus();
+    });
     refreshVisualizerStatus();
+    applyLanguage();
   </script>
 </body>
 </html>
